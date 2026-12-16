@@ -1,0 +1,321 @@
+@section big | Bài này nói về gì?
+
+Hãy tưởng tượng máy tính là một người phụ bếp cực kỳ nhanh tay nhưng không biết tự nghĩ. Đứng trong bếp, người đó chỉ hỏi đi hỏi lại một câu: *"Tiếp theo làm gì?"*. Nếu không ai trả lời, người đó đứng im.
+
+**Lập trình** chính là viết sẵn một tờ công thức thật chi tiết để trả lời trước tất cả những câu "tiếp theo làm gì?" đó. Python là ngôn ngữ mình dùng để viết tờ công thức ấy. Bài này giúp bạn hiểu máy tính gồm những bộ phận nào, chương trình là gì, Python chạy chương trình ra sao, và ba "khuôn" mà mọi chương trình đều được ghép từ đó.
+
+@section pre | Kiến thức cần có trước
+
+Không cần gì cả. Đây là bài đầu tiên, bạn chỉ cần biết dùng máy tính ở mức bình thường.
+
+@concept why | **User** và **Programmer**: vì sao phải học lập trình?
+
+Có hai cách dùng máy tính. Một [[User|người dùng]] (người dùng) xem máy tính như một hộp đồ nghề có sẵn: Word để soạn văn bản, Excel để tính bảng, Google Maps để tìm đường. Người dùng chỉ được dùng những công cụ người khác đã làm sẵn.
+
+Một [[Programmer|lập trình viên]] (lập trình viên) thì học "ngôn ngữ" của máy tính, nên có thể **tự làm ra công cụ mới**. Khi không có phần mềm nào làm đúng việc mình cần, lập trình viên tự viết ra nó.
+
+Slide nêu hai lý do để lập trình:
+
+- **Giải quyết việc của chính mình.** Ví dụ bạn có 2.000 câu trả lời khảo sát lộn xộn, cần lọc và đếm. Làm tay mất cả tuần, viết 15 dòng Python thì mất vài giây.
+- **Làm sản phẩm cho người khác dùng.** Đây là công việc của lập trình viên chuyên nghiệp: sửa lỗi chạy chậm, thêm tính năng cho website, làm ứng dụng.
+
+:::ana
+Người dùng giống người đi ăn nhà hàng: chỉ chọn món có trong thực đơn. Lập trình viên giống đầu bếp: muốn món gì thì tự nấu món đó.
+
+**Giống ở chỗ:** đầu bếp có quyền tạo ra thứ mới, đúng như lập trình viên. **Khác ở chỗ:** đầu bếp nấu xong một món là hết, còn chương trình viết một lần thì chạy lại được hàng triệu lần mà không tốn thêm công.
+:::
+
+:::key
+Lập trình viên không chỉ *dùng* công cụ mà còn *tạo ra* công cụ. Hai động cơ để lập trình: làm việc của mình nhanh hơn, và làm sản phẩm cho người khác.
+:::
+
+@concept hw | **Hardware architecture**: máy tính gồm những bộ phận nào?
+
+[[Hardware|phần cứng]] (phần cứng) là những bộ phận vật lý của máy tính, thứ bạn chạm vào được. Đề thi hay hỏi vai trò của từng bộ phận, nên bạn cần phân biệt rõ năm thành phần sau.
+
+| Thành phần | Nghĩa tiếng Việt | Vai trò | Đặc điểm cần nhớ |
+|---|---|---|---|
+| **CPU** (Central Processing Unit) | Bộ xử lý trung tâm | Chạy từng lệnh của chương trình. Luôn hỏi "what next?" | Rất nhanh nhưng **không thông minh** |
+| **Main Memory** (RAM) | Bộ nhớ chính | Chứa chương trình và dữ liệu **đang chạy** | Nhanh, nhỏ, **mất sạch khi tắt máy** |
+| **Secondary Memory** | Bộ nhớ phụ (ổ cứng, SSD, USB) | Cất file lâu dài | Chậm hơn, lớn, **giữ dữ liệu khi tắt máy** |
+| **Input Devices** | Thiết bị nhập | Đưa dữ liệu vào: bàn phím, chuột, màn hình cảm ứng, micro | Hướng từ người vào máy |
+| **Output Devices** | Thiết bị xuất | Đưa kết quả ra: màn hình, loa, máy in | Hướng từ máy ra người |
+
+### Vì sao CPU "nhanh nhưng không thông minh"?
+
+[[CPU|bộ xử lý trung tâm]] làm được hàng tỷ phép tính mỗi giây, nhưng mỗi phép tính đều cực kỳ đơn giản: cộng hai số, so sánh hai số, chép một giá trị từ chỗ này sang chỗ kia. Nó không hiểu "mục đích" của bạn. Mọi sự "thông minh" của chương trình là do lập trình viên viết ra, CPU chỉ làm theo từng bước một.
+
+### Vì sao cần hai loại bộ nhớ?
+
+[[Main Memory|bộ nhớ chính, RAM]] rất nhanh, nên CPU lấy lệnh và dữ liệu từ đây để chạy. Nhưng RAM đắt và chỉ giữ dữ liệu khi có điện. [[Secondary Memory|bộ nhớ phụ]] chậm hơn nhiều nhưng rẻ, dung lượng lớn và không mất dữ liệu khi tắt máy. Vì vậy file chương trình `hello.py` của bạn nằm trên ổ cứng; khi bạn chạy nó, máy chép nó lên RAM để CPU đọc.
+
+:::ana
+Hãy nghĩ tới việc học bài ở thư viện.
+
+- **CPU** là bộ não của bạn lúc đang làm bài: xử lý rất nhanh, nhưng chỉ làm theo đề bài.
+- **RAM** là mặt bàn học: để được vài quyển sách đang mở, với tay là lấy được ngay. Học xong đứng dậy về thì bàn được dọn sạch.
+- **Secondary memory** là kệ sách của thư viện: chứa được hàng nghìn quyển, nhưng phải đi lấy nên chậm. Sách để đó bao lâu cũng còn.
+
+**Giống ở chỗ:** bàn nhỏ mà nhanh, kệ lớn mà chậm, giống hệt RAM và ổ cứng. **Khác ở chỗ:** mặt bàn bị dọn khi bạn *về*, còn RAM bị xoá khi *mất điện hoặc tắt máy*. Ngoài ra máy tính chép dữ liệu qua lại nhanh hơn bạn đi lấy sách hàng triệu lần.
+:::
+
+:::ex
+**Đề:** "Bạn đang gõ một bài luận trong Word thì máy bị cúp điện. Bài luận còn không?"
+
+1. Lúc đang gõ, chữ bạn gõ được lưu tạm ở đâu? Ở **RAM**, vì Word là chương trình đang chạy.
+2. RAM có giữ dữ liệu khi mất điện không? **Không**.
+3. Vậy phần chưa bấm Save sẽ mất. Phần đã Save thì nằm trên **secondary memory** (ổ cứng) nên vẫn còn.
+
+**Kết luận:** chỉ còn phần đã lưu. Đây chính là lý do RAM được gọi là bộ nhớ tạm (volatile).
+:::
+
+:::err
+- Nhầm RAM với ổ cứng. Câu hỏi "bộ nhớ nào mất dữ liệu khi khởi động lại máy" có đáp án là **Main Memory (RAM)**, không phải secondary memory.
+- Nghĩ CPU "thông minh" hoặc "biết suy nghĩ". Đáp án đúng luôn là: CPU **rất nhanh** nhưng chỉ làm theo lệnh, liên tục hỏi "what next?".
+- Nhầm hướng: màn hình cảm ứng vừa là input (bạn chạm vào) vừa là output (nó hiển thị). Bàn phím chỉ là input, loa chỉ là output.
+:::
+
+:::key
+CPU = nhanh nhưng không thông minh, hỏi "what next?". RAM = nhanh, nhỏ, **mất khi tắt máy**. Secondary memory = chậm, lớn, **giữ lâu dài**. Input đưa vào, output đưa ra.
+:::
+
+@concept program | **Program**, **interpreter** và **syntax error**
+
+### Program là gì?
+
+Một [[Program|chương trình]] (chương trình), còn gọi là code hay software, là **một chuỗi lệnh được lưu lại** (a sequence of stored instructions). "Được lưu lại" là chữ quan trọng: bạn nghĩ cách giải một lần, viết ra, rồi máy làm lại bao nhiêu lần cũng được. Có thể coi chương trình là một mẩu trí tuệ của bạn được "đóng gói" vào máy để người khác không phải nghĩ lại từ đầu.
+
+### Python là một ngôn ngữ, và nó rất khó tính
+
+Python là một [[programming language|ngôn ngữ lập trình]] (ngôn ngữ lập trình). Giống tiếng Anh, nó có từ vựng và ngữ pháp riêng. Nhưng khác con người, Python **không đoán ý bạn**. Chỉ cần sai một dấu, nó dừng lại và báo [[syntax error|lỗi cú pháp]] (lỗi cú pháp). Slide nói vui: Python không thấy bạn dễ thương đâu; nó thuộc ngôn ngữ của nó, còn bạn mới là người đang học.
+
+```py run
+print('Hello world')
+print('Toi dang hoc Python')
+```
+
+Thử bấm "Sửa code", xoá dấu `)` cuối dòng đầu rồi chạy lại. Bạn sẽ thấy Python báo `SyntaxError` và **không chạy dòng nào cả**, kể cả dòng thứ hai vốn đúng. Đó là vì Python kiểm tra ngữ pháp của cả file trước khi chạy.
+
+### Interpreter: "người phiên dịch" chạy code của bạn
+
+CPU chỉ hiểu [[machine language|ngôn ngữ máy]] (ngôn ngữ máy, toàn số 0 và 1). Vậy ai dịch code Python sang thứ CPU hiểu? Đó là [[interpreter|trình thông dịch]] (trình thông dịch) Python. Khi bạn chạy `python hello.py`, interpreter đọc file, kiểm tra cú pháp, rồi thực hiện từng lệnh một.
+
+:::book
+Sách giải thích chuyện gì xảy ra khi chạy `hello_world.py`: phần đuôi `.py` báo cho máy biết đây là chương trình Python, nên máy chạy nó bằng **Python interpreter**. Interpreter đọc qua toàn bộ chương trình, hiểu từng từ có nghĩa gì, rồi mới chạy. Thấy chữ `print` theo sau là dấu ngoặc, nó biết phải in ra màn hình thứ nằm trong ngoặc. Trình soạn code (editor) tô màu các phần khác nhau của code (tên hàm một màu, chuỗi một màu) chính là nhờ hiểu cú pháp theo cách tương tự.
+:::
+
+### Hai cách chạy Python
+
+| | Interactive mode (chế độ tương tác) | Script mode (chế độ script) |
+|---|---|---|
+| Cách dùng | Gõ từng dòng sau dấu nhắc `>>>`, Python trả lời ngay | Viết nhiều dòng vào file `.py` rồi chạy cả file |
+| Hợp với | Thử nhanh 3–4 dòng, kiểm tra một ý | Chương trình thật, chạy lại nhiều lần |
+| Thoát | `exit()` hoặc `quit()` | Chương trình tự kết thúc khi chạy hết |
+
+```py
+>>> x = 1
+>>> print(x)
+1
+>>> x = x + 1
+>>> print(x)
+2
+>>> exit()
+```
+
+Trong khung trên, dòng có `>>>` là thứ bạn gõ, dòng không có `>>>` là Python trả lời. Lưu ý: ở interactive mode, gõ một biểu thức như `x + 1` là Python tự in kết quả; còn trong script, bạn **phải** dùng `print()` thì mới thấy gì.
+
+:::ana
+Interactive mode giống nhắn tin: gửi một câu, nhận trả lời ngay, rồi gửi câu tiếp. Script mode giống viết hẳn một lá thư dài rồi gửi một lần.
+
+**Khác ở chỗ:** tin nhắn đã gửi thì thôi, còn script lưu lại trong file, sửa và chạy lại được. Vì vậy chương trình thật luôn là script.
+:::
+
+:::err
+- Nghĩ rằng sai cú pháp ở dòng 10 thì 9 dòng đầu vẫn chạy. Với `SyntaxError`, Python **không chạy dòng nào** cả.
+- Viết `Print('hi')` (chữ P hoa). Python **phân biệt hoa thường** nên sẽ báo `NameError: name 'Print' is not defined`.
+- Quên rằng trong script, chỉ gõ `x` trên một dòng sẽ không in ra gì. Phải viết `print(x)`.
+:::
+
+:::key
+Program = chuỗi lệnh được lưu lại. Interpreter đọc và chạy code Python. Sai cú pháp → **syntax error**, chương trình không chạy. Interactive (`>>>`) để thử nhanh, script (`.py`) để chạy chương trình thật.
+:::
+
+@concept vocab | **Reserved words** và các thành phần của ngôn ngữ
+
+Học Python giống học một ngoại ngữ, theo ba tầng:
+
+1. **Từ vựng:** gồm các tên bạn tự đặt (biến, hàm) và các [[reserved words|từ khoá dành riêng]] (từ khoá dành riêng, còn gọi là keywords).
+2. **Cấu trúc câu:** các câu lệnh viết đúng ngữ pháp, ví dụ `if x > 0:` (bài 3 đến bài 5).
+3. **Cấu trúc truyện:** ghép nhiều câu thành một chương trình có mục đích.
+
+**Reserved words** là những từ Python đã giữ riêng cho cú pháp của nó, nên bạn **không được dùng làm tên biến**. Bạn không cần thuộc lòng hết ngay, nhưng phải nhận ra được khi gặp trong đề:
+
+```text
+False  await   else    import   pass
+None   break   except  in       raise
+True   class   finally is       return
+and    continue for    lambda   try
+as     def     from    nonlocal while
+assert del     global  not      with
+async  elif    if      or       yield
+```
+
+```py run
+class = 5
+print(class)
+```
+
+Bấm "Chạy thử" ở trên: Python báo `SyntaxError` vì `class` là reserved word. Đổi thành `lop = 5` và `print(lop)` là chạy được.
+
+:::ana
+Reserved words giống những tên đã được "đăng ký bản quyền". Bạn không thể đặt tên con là "Thứ Hai" rồi mong mọi người hiểu "hẹn gặp Thứ Hai" là gặp đứa bé. Python cũng vậy: `for`, `if`, `class` đã có nghĩa cố định, dùng làm tên biến sẽ gây nhầm lẫn nên bị cấm hẳn.
+:::
+
+:::err
+- `class = 5`, `lambda = 3`, `for = 1`, `def = 2`: đều là **SyntaxError**.
+- `True`, `False`, `None` viết hoa chữ đầu và cũng là reserved words. Còn `true` (viết thường) thì *không* phải, nhưng đừng dùng vì dễ nhầm.
+- `print`, `input`, `max`, `len` **không** phải reserved word. Đặt tên biến trùng thì Python không báo lỗi ngay, nhưng bạn sẽ "che mất" hàm có sẵn (xem [bài 4](#l04-builtin)).
+:::
+
+:::key
+Reserved words (`if`, `for`, `while`, `def`, `class`, `True`, `None`...) không được dùng làm tên biến. Dùng thì bị **SyntaxError**.
+:::
+
+@concept flow | Ba kiểu **program flow**: sequential, conditional, repeated
+
+[[Program flow|luồng chạy chương trình]] (luồng chạy chương trình) là thứ tự các lệnh được thực hiện. Điều kỳ diệu là *mọi* chương trình, từ máy tính bỏ túi đến YouTube, đều được ghép từ đúng ba khuôn sau:
+
+| Kiểu | Nghĩa | Từ khoá Python | Học kỹ ở |
+|---|---|---|---|
+| **Sequential** | Tuần tự: chạy từ trên xuống, từng dòng một | (không cần từ khoá) | Bài 2 |
+| **Conditional** | Có điều kiện: một số bước bị bỏ qua tuỳ tình huống | `if`, `elif`, `else` | [Bài 3](#l03) |
+| **Repeated** | Lặp lại: một nhóm bước chạy nhiều lần | `while`, `for` | [Bài 5](#l05) |
+
+### Sequential: tuần tự
+
+```py run
+x = 2
+print(x)
+x = x + 2
+print(x)
+```
+
+Python chạy dòng 1, rồi dòng 2, rồi dòng 3, rồi dòng 4. Không bỏ dòng nào, không quay lại. Dòng `x = x + 2` nghĩa là "lấy giá trị hiện tại của `x` (là 2), cộng 2, rồi cất kết quả 4 lại vào `x`". Vì vậy output là `2` rồi `4`.
+
+### Conditional: có điều kiện
+
+```py run
+x = 5
+if x < 10:
+    print('Smaller')
+if x > 20:
+    print('Bigger')
+print('Finis')
+```
+
+Python hỏi `x < 10?`. Vì 5 < 10 là đúng nên in `Smaller`. Rồi hỏi `x > 20?`. Sai, nên **bỏ qua** dòng `print('Bigger')`. Dòng cuối không thụt lề nên luôn chạy. Output: `Smaller` rồi `Finis`.
+
+### Repeated: lặp lại
+
+```py run
+n = 5
+while n > 0:
+    print(n)
+    n = n - 1
+print('Blastoff!')
+```
+
+:::ex
+**Lần theo (trace) vòng lặp trên từng bước.** Đây là kỹ năng quan trọng nhất để đoán output trong đề thi.
+
+| Lần | `n` trước khi kiểm tra | `n > 0`? | In ra | `n` sau `n = n - 1` |
+|---|---|---|---|---|
+| 1 | 5 | đúng | 5 | 4 |
+| 2 | 4 | đúng | 4 | 3 |
+| 3 | 3 | đúng | 3 | 2 |
+| 4 | 2 | đúng | 2 | 1 |
+| 5 | 1 | đúng | 1 | 0 |
+| 6 | 0 | **sai** → thoát vòng | | |
+
+Sau khi thoát, Python chạy dòng ngay dưới vòng lặp và in `Blastoff!`. Giá trị cuối của `n` là `0`.
+:::
+
+:::ana
+Một ngày của bạn cũng có đủ ba kiểu: thức dậy, đánh răng, ăn sáng (tuần tự); *nếu* trời mưa *thì* mang áo mưa (có điều kiện); đi cầu thang, bước lên từng bậc *cho đến khi* tới tầng 5 (lặp lại).
+
+**Khác ở chỗ:** bạn có thể linh hoạt bỏ bước hoặc đổi thứ tự, còn máy tính làm đúng y như code viết, không hơn không kém.
+:::
+
+### Chương trình "mẫu" xuyên suốt môn học
+
+Chương trình dưới đây đếm từ xuất hiện nhiều nhất trong một file. Bây giờ bạn chưa cần hiểu hết; chỉ cần nhận ra nó có đủ cả ba kiểu luồng. Bạn sẽ gặp lại nó ở [bài 9](#l09-bigword) và hiểu từng dòng.
+
+```py run in="romeo.txt"
+name = input('Enter file:')
+handle = open(name)
+
+counts = dict()
+for line in handle:                        # repeated
+    words = line.split()
+    for word in words:                     # repeated (lồng nhau)
+        counts[word] = counts.get(word, 0) + 1
+
+bigcount = None
+bigword = None
+for word, count in counts.items():
+    if bigcount is None or count > bigcount:   # conditional
+        bigword = word
+        bigcount = count
+
+print(bigword, bigcount)
+```
+
+:::err
+- Quên rằng dòng **không thụt lề** sau `if` luôn chạy, bất kể điều kiện đúng hay sai (như `print('Finis')`).
+- Trace vòng `while` mà quên kiểm tra điều kiện **lần cuối**: vòng trên kiểm tra 6 lần nhưng chỉ in 5 lần.
+:::
+
+:::key
+Mọi chương trình = **sequential** (tuần tự) + **conditional** (`if`) + **repeated** (`while`/`for`). Muốn đoán output, hãy lập bảng trace từng bước như trên.
+:::
+
+@concept style | **The Zen of Python** và cách viết code dễ đọc
+
+:::book
+Sách Python Crash Course giới thiệu "The Zen of Python": gõ `import this` trong Python sẽ hiện ra 19 câu triết lý của ngôn ngữ này. Vài câu đáng nhớ:
+
+- *Beautiful is better than ugly.* Code đẹp tốt hơn code xấu.
+- *Simple is better than complex.* Đơn giản tốt hơn phức tạp.
+- *Readability counts.* Code dễ đọc là quan trọng.
+- *There should be one, and preferably only one, obvious way to do it.* Nên có một cách rõ ràng để làm một việc.
+
+Sách cũng nhắc tới [[PEP 8|hướng dẫn phong cách viết code Python]], bộ quy tắc trình bày code chuẩn: thụt lề **4 dấu cách** mỗi mức, mỗi dòng không quá khoảng 79 ký tự, dùng dòng trống để tách các phần của chương trình.
+:::
+
+```py run
+import this
+```
+
+Vì sao lại quan trọng? Vì code được **đọc** nhiều hơn được **viết**. Bạn viết một lần, nhưng chính bạn (và giảng viên chấm bài) sẽ đọc lại nhiều lần. Code dễ đọc thì dễ tìm lỗi và dễ được điểm hơn.
+
+:::key
+`import this` hiện The Zen of Python. Quy tắc chính: đơn giản, dễ đọc, thụt lề 4 dấu cách (PEP 8).
+:::
+
+@section sum | Tóm tắt bài
+
+- Lập trình viên tạo ra công cụ mới, còn người dùng chỉ dùng công cụ có sẵn.
+- Phần cứng: **CPU** (nhanh, không thông minh, hỏi "what next?"), **RAM** (nhanh, mất khi tắt máy), **secondary memory** (chậm, lưu lâu dài), **input/output devices**.
+- **Program** là chuỗi lệnh được lưu lại. **Interpreter** Python đọc và chạy nó. Sai cú pháp thì báo **syntax error** và không chạy gì cả.
+- Hai chế độ: **interactive** (`>>>`, thử nhanh) và **script** (file `.py`).
+- **Reserved words** như `if`, `for`, `class`, `True` không được dùng làm tên biến.
+- Mọi chương trình ghép từ ba luồng: **sequential**, **conditional**, **repeated**.
+- Code nên đơn giản, dễ đọc, thụt lề 4 dấu cách (Zen of Python, PEP 8).
+
+@check
+?? Bộ nhớ nào mất dữ liệu khi khởi động lại máy?
+=> **Main Memory (RAM)**. Secondary memory (ổ cứng, USB) vẫn giữ dữ liệu.
+?? Điều gì xảy ra khi bạn viết sai cú pháp ở dòng cuối của một file Python 20 dòng?
+=> Python báo **SyntaxError** và **không chạy dòng nào**, kể cả 19 dòng đầu, vì nó kiểm tra cú pháp cả file trước khi chạy.
+?? `x = 2; x = x + 2; print(x)` in ra gì? Vì sao không được đặt tên biến là `for`?
+=> In `4`. Không đặt tên `for` được vì `for` là **reserved word** dành cho vòng lặp.

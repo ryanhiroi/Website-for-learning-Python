@@ -1,0 +1,479 @@
+@section big | Bài này nói về gì?
+
+Tới bài 13, dữ liệu của bạn nằm trong file trên chính máy bạn. Nhưng dữ liệu thú vị nhất thì nằm trên **máy khác**: thời tiết, tỷ giá, danh sách phim, kho code trên GitHub. Một **API** là "cửa giao dịch" mà máy chủ mở ra để chương trình của bạn hỏi và nhận dữ liệu qua Internet, thường dưới dạng **JSON**.
+
+Bài này có hai vai. **Phần A**: bạn là **client**, dùng thư viện `requests` để gọi API của người khác và xử lý kết quả. **Phần B**: bạn là **server**, dùng **Flask** để tự viết một backend service có các **endpoint** trả về JSON, kèm xử lý lỗi bằng status code 400/404. Bài này là slide riêng của môn (không thuộc py4e).
+
+Lưu ý khi luyện trong web này: trình duyệt không chạy được `requests` (gọi mạng) và `Flask` (máy chủ), nên các khối code đó chỉ để đọc. Phần **xử lý JSON** và **logic của hàm endpoint** thì chạy thử được, và đó cũng là phần hay ra thi viết code nhất.
+
+@section pre | Kiến thức cần có trước
+
+- Dictionary và list lồng nhau, truy cập `d['a']['b']` ([bài 9, nesting](#l09-nest)).
+- `json.dumps` / `json.loads` ([bài 13](#l13-json)).
+- `try / except` và các loại lỗi như ValueError ([bài 3](#l03-try)).
+- Hàm, `return`, decorator `@` ([bài 4](#l04-def), [bài 12](#l12-deco)).
+
+@concept cs | Mô hình **client-server**
+
+Việc truyền dữ liệu qua API dựa trên mô hình [[client-server|máy khách – máy chủ]] (máy khách – máy chủ):
+
+1. **Client** (chương trình của bạn) gửi một [[HTTP request|yêu cầu HTTP]] (yêu cầu) tới **server**.
+2. Client **chờ** server trả lời.
+3. Server gửi lại một [[HTTP response|phản hồi HTTP]] (phản hồi) gồm dữ liệu và một **status code**.
+4. Client xử lý response nhận được.
+
+```text
+Client  ──── HTTP request ────▶  Server
+Client  ◀─── HTTP response ───   Server
+```
+
+[[API|giao diện lập trình ứng dụng]] (**Application Programming Interface**, giao diện lập trình ứng dụng) là tập các "cửa" mà server mở ra cho chương trình khác gọi, theo những quy tắc định sẵn. [[HTTP|giao thức truyền siêu văn bản]] là giao thức (bộ quy tắc giao tiếp) mà trình duyệt web và API dùng để nói chuyện với server.
+
+:::ana
+Gọi API giống gọi món ở nhà hàng: bạn (client) không vào bếp, mà đưa phiếu gọi món (request) cho phục vụ theo đúng mẫu thực đơn (API). Bếp (server) nấu rồi mang món ra (response), kèm lời nhắn kiểu "hết món này rồi" (status code).
+
+**Khác ở chỗ:** nhà hàng trả món ăn, còn API thường trả **dữ liệu dạng văn bản JSON**, và mọi thứ diễn ra trong vài phần nghìn giây.
+:::
+
+:::key
+Client gửi **request** → server trả **response** (dữ liệu + status code). API = các "cửa" server mở ra cho chương trình khác gọi qua HTTP.
+:::
+
+@concept http | Năm thao tác **HTTP**
+
+Một API request theo giao thức HTTP có **5 thao tác chính** (gọi là HTTP method):
+
+| Method | Tác dụng | Ví dụ đời thường |
+|---|---|---|
+| **GET** | **Lấy / đọc** một data object | Xem hồ sơ sinh viên |
+| **PUT** | **Thay thế** (toàn bộ) một data object đã có | Nộp lại cả bộ hồ sơ mới |
+| **POST** | **Tạo mới** một data object | Đăng ký hồ sơ mới |
+| **PATCH** | **Sửa** (một phần) một data object đã có | Chỉ sửa số điện thoại |
+| **DELETE** | **Xoá** một data object đã có | Huỷ hồ sơ |
+
+Nếu API được thiết kế theo chuẩn [[RESTful|thiết kế API theo chuẩn REST]], cả 5 thao tác trên đều dùng được.
+
+:::err
+- Nhầm vai trò: **PUT** = thay thế toàn bộ, **PATCH** = sửa một phần, **POST** = **tạo mới**. Đề rất hay bẫy PUT với POST.
+:::
+
+:::key
+GET đọc · POST **tạo mới** · PUT **thay thế** · PATCH **sửa một phần** · DELETE xoá. RESTful API hỗ trợ cả 5.
+:::
+
+@concept req | Gọi API bằng thư viện **requests**
+
+Thư viện [[requests|thư viện gửi yêu cầu HTTP]] giúp gửi HTTP request chỉ bằng một dòng. Phải **cài đặt** trước (ví dụ `pip install requests`, hoặc cài qua PyCharm). Ví dụ trên slide dùng API tìm phim của tvmaze:
+
+```py
+import requests
+
+keyword = input("Enter keyword: ")
+
+# Request template: https://api.tvmaze.com/search/shows?q=girls
+request = "https://api.tvmaze.com/search/shows?q=" + keyword
+response = requests.get(request).json()
+print(response)
+```
+
+- `requests.get(url)` gửi một **GET** request và trả về object **response**.
+- `.json()` đọc phần thân response (dạng chuỗi JSON) và đổi thành **object Python** (list/dictionary).
+- Phần `?q=girls` trong URL là **query string**: cách truyền tham số cho server (xem lại ở [phần B](#l14-parse)).
+
+Response trả về là JSON, có dạng (đã rút gọn):
+
+```json
+[
+  {
+    "score": 1.4270594,
+    "show": {
+      "id": 51394,
+      "name": "The White Lotus",
+      "type": "Scripted",
+      "language": "English",
+      "genres": ["Drama", "Comedy"],
+      "status": "Running",
+      "premiered": "2021-07-11",
+      "schedule": { "time": "21:00", "days": ["Sunday"] },
+      "rating": { "average": 6.9 }
+    }
+  }
+]
+```
+
+Đọc từ ngoài vào: response là một **list**; mỗi phần tử là **dictionary** có key `"score"` và `"show"`; `"show"` lại là một dictionary chứa `"name"`, `"genres"` (một list)...
+
+:::book
+Sách Python Crash Course (chương 17) làm ví dụ tương tự với API của GitHub:
+
+```py
+import requests
+url = "https://api.github.com/search/repositories"
+url += "?q=language:python+sort:stars+stars:>10000"
+headers = {"Accept": "application/vnd.github.v3+json"}
+r = requests.get(url, headers=headers)
+print(f"Status code: {r.status_code}")
+response_dict = r.json()
+print(response_dict.keys())
+```
+
+- `headers` là dictionary gửi kèm request để nói với server mình muốn nhận dữ liệu dạng nào.
+- `r.status_code` là **200** nghĩa là thành công.
+- Mẹo của sách: khi mới gặp một API, hãy in `response_dict.keys()` để xem cấu trúc trước, rồi mới đào sâu.
+:::
+
+:::err
+- Quên `.json()`: `requests.get(url)` chỉ trả object response, chưa phải dữ liệu.
+- Quên cài `requests` → `ModuleNotFoundError: No module named 'requests'`.
+:::
+
+:::key
+`response = requests.get(url)` gửi GET; `response.json()` đổi JSON thành list/dict Python.
+:::
+
+@concept json | Xử lý response: **json.dumps()** và truy cập lồng nhau
+
+In thẳng response ra console thì rất khó đọc. Dùng `json.dumps(obj, indent=2)` để **format lại cho đẹp** (mỗi cấp thụt vào 2 dấu cách).
+
+Truy cập phần tử JSON **bằng tên của nó**, giống dictionary lồng nhau. Ví dụ dưới đây dùng một response mẫu cất sẵn trong chuỗi để bạn chạy thử được:
+
+```py run
+import json
+
+text = '[{"score": 1.42, "show": {"name": "The White Lotus", "genres": ["Drama", "Comedy"], "rating": {"average": 6.9}}}, {"score": 0.9, "show": {"name": "Girls", "genres": ["Drama"], "rating": {"average": 6.8}}}]'
+response = json.loads(text)
+
+print(json.dumps(response[0], indent=2))
+
+for a in response:
+    print(a["show"]["name"])
+```
+
+`json.loads(text)` ở đây đóng vai `requests.get(...).json()`: đổi chuỗi JSON thành list Python.
+
+:::ex
+**Lấy điểm rating của phim đầu tiên.**
+
+1. `response` là list → lấy phần tử đầu: `response[0]`.
+2. Phần tử là dict → vào key `"show"`: `response[0]["show"]`.
+3. Lại là dict → vào `"rating"`: `response[0]["show"]["rating"]`.
+4. Lại là dict → lấy `"average"`: `response[0]["show"]["rating"]["average"]` = `6.9`.
+
+Mỗi lần đi xuống một cấp, hãy tự hỏi "cái này là list hay dict?": list thì dùng **chỉ số**, dict thì dùng **key**.
+:::
+
+| | `json.dumps(obj)` | `json.loads(s)` / `response.json()` |
+|---|---|---|
+| Chiều | Object Python → **chuỗi** JSON | Chuỗi JSON → **object** Python |
+| Dùng khi | In đẹp, gửi/lưu dữ liệu | Đọc dữ liệu nhận về |
+
+:::err
+- Truy cập sai cấp: phải `a["show"]["name"]`, không phải `a["name"]` → KeyError.
+- Nhầm `json.dumps()` (object → chuỗi) với `response.json()` (JSON → object).
+:::
+
+:::key
+`json.dumps(obj, indent=2)` in đẹp. Đi xuống từng cấp: list dùng chỉ số, dict dùng key: `a["show"]["name"]`.
+:::
+
+@concept err | Xử lý lỗi khi gọi API
+
+API có thể không phản hồi, hoặc trả về lỗi. Việc xử lý lỗi dựa trên **hai yếu tố**:
+
+**(1) HTTP status code** nhận được cùng response. Đọc từ thuộc tính [[status_code|mã trạng thái]] của object mà `requests.get()` trả về. Danh sách status code chuẩn nằm trong tài liệu RFC 9110. **200** nghĩa là thành công.
+
+**(2) Exception** xảy ra trong chương trình Python. Ví dụ API không phản hồi tới mức **không nhận được cả status code**, hoặc request gửi đi bị lỗi (mất mạng, sai địa chỉ). Dùng khối **try-except**.
+
+```py
+try:
+    response = requests.get(request)
+    if response.status_code == 200:
+        json_response = response.json()
+        # print(json.dumps(json_response, indent=2))
+        for a in json_response:
+            print(a["show"]["name"])
+except requests.exceptions.RequestException as e:
+    print("Request could not be completed.")
+```
+
+- `if response.status_code == 200:` chỉ đọc dữ liệu khi server báo thành công.
+- `requests.exceptions.RequestException` là lớp lỗi chung của thư viện requests; `as e` cất object lỗi vào biến `e` nếu cần in chi tiết.
+
+:::ex
+**Hai tình huống khác nhau thế nào?**
+
+1. Server **có trả lời** nhưng báo lỗi, ví dụ status 404: không có exception nào, chương trình chạy bình thường; nhờ `if status_code == 200` mà ta không đọc dữ liệu rác.
+2. Server **không trả lời** (mất mạng): `requests.get` báo exception, nhảy vào `except` và in "Request could not be completed.".
+
+Cần **cả hai** lớp bảo vệ.
+:::
+
+:::err
+- Quên kiểm tra `status_code == 200` trước khi đọc dữ liệu.
+- Chỉ dùng try-except mà không kiểm tra status code: lỗi 404/500 vẫn có response hợp lệ nên không sinh exception.
+:::
+
+:::key
+Hai lớp: kiểm tra `response.status_code == 200` và bọc `requests.get` trong `try / except requests.exceptions.RequestException`.
+:::
+
+@concept flask | **Flask** và cách viết một **endpoint**
+
+[[Flask|framework web nhẹ của Python]] là một **"microframework"** nhẹ, cung cấp các chức năng cơ bản để làm web development bằng Python. Gọi là "micro" vì nó **không có sẵn** một số chức năng như form validation (kiểm tra dữ liệu form) hay authentication (đăng nhập, xác thực). Môn học cài Flask qua IDE PyCharm.
+
+[[Endpoint|điểm truy cập API]] (điểm truy cập) là một địa chỉ URL cụ thể mà server phục vụ, ví dụ `/sum`.
+
+```py
+from flask import Flask, request
+
+app = Flask(__name__)
+
+@app.route('/sum')
+def calculate_sum():
+    args = request.args
+    number1 = float(args.get("number1"))
+    number2 = float(args.get("number2"))
+    total_sum = number1 + number2
+    return str(total_sum)
+
+if __name__ == '__main__':
+    app.run(use_reloader=True, host='127.0.0.1', port=5000)
+```
+
+Gọi thử trên trình duyệt: `http://127.0.0.1:5000/sum?number1=10&number2=20` → trang hiện `30.0`.
+
+### Bốn phần của một endpoint (phải nhớ)
+
+1. `@app.route('/sum')`: khai báo **endpoint**, gắn URL `/sum` với hàm ngay bên dưới.
+2. `request.args` + `args.get(...)`: **thu thập và xử lý arguments** từ URL.
+3. `return ...`: **chỉ định response** trả về (nếu có).
+4. `app.run(...)`: **khởi chạy** backend service tại địa chỉ `127.0.0.1` (chính máy bạn), cổng `5000`.
+
+Dòng `app = Flask(__name__)` tạo object ứng dụng. `if __name__ == '__main__':` ([bài 4](#l04-module)) đảm bảo server chỉ chạy khi bạn chạy trực tiếp file này.
+
+:::ana
+Endpoint giống các quầy trong bưu điện: quầy "/sum" chuyên cộng số, quầy "/echo" chuyên lặp lại lời bạn nói. `@app.route` là tấm biển treo trên quầy; hàm bên dưới là nhân viên làm việc ở quầy đó; `app.run()` là mở cửa bưu điện đón khách.
+:::
+
+:::err
+- Quên `@app.route(...)` phía trên hàm → endpoint không tồn tại (404).
+- Quên `float()`: mọi thứ lấy từ URL đều là **chuỗi**, `'10' + '20'` ra `'1020'`.
+:::
+
+:::key
+Endpoint = `@app.route('/url')` + hàm. Bốn phần: route, lấy args (`request.args.get`), `return` response, `app.run()`. Tham số từ URL luôn là chuỗi.
+:::
+
+@concept jsonresp | Trả về response dạng **JSON**
+
+Trả về chuỗi như `str(total_sum)` tuy chạy được nhưng **không phải định dạng tối ưu**: chương trình khác nhận về một con số trơ trọi, không biết nó là gì. Thông thường ta trả response dạng **JSON**: trong Flask chỉ cần `return` một **dictionary**, Flask tự đổi sang JSON.
+
+```py
+response = {
+    "number1": number1,
+    "number2": number2,
+    "total_sum": total_sum
+}
+return response
+```
+
+Dưới đây là phần logic tách riêng thành hàm thường để chạy thử (bỏ phần Flask):
+
+```py run
+import json
+
+def calculate_sum(number1, number2):
+    number1 = float(number1)
+    number2 = float(number2)
+    total_sum = number1 + number2
+    response = {
+        "number1": number1,
+        "number2": number2,
+        "total_sum": total_sum
+    }
+    return response
+
+r = calculate_sum("10", "20")
+print(r)
+print(json.dumps(r))
+```
+
+:::key
+Flask: `return` một dictionary → client nhận JSON có tên rõ ràng cho từng giá trị, tốt hơn trả chuỗi trơn.
+:::
+
+@concept parse | Hai cách truyền tham số vào endpoint
+
+**Cách 1: query string** (truyền thống), dùng dấu `?` sau đường dẫn, các cặp `ten=gia_tri` nối bằng `&`:
+
+```text
+http://127.0.0.1:5000/sum?number1=10&number2=20
+```
+
+Đọc bằng `request.args.get("number1")`.
+
+**Cách 2: biến đường dẫn**, chỉ định tài nguyên ngay trong **thân địa chỉ web**:
+
+```text
+http://127.0.0.1:5000/sum/30/60
+```
+
+Khai báo bằng `<ten_bien>` trong route; Flask truyền phần tương ứng của URL vào **tham số cùng tên** của hàm:
+
+```py
+from flask import Flask
+
+app = Flask(__name__)
+
+@app.route('/echo/<text>')
+def echo(text):
+    response = {
+        "echo": text + " " + text
+    }
+    return response
+```
+
+Gọi `http://127.0.0.1:5000/echo/hello` → `{"echo": "hello hello"}`. Tương tự, route `'/sum/<number1>/<number2>'` cho hàm `def calculate_sum(number1, number2):`.
+
+:::ex
+**Query string được tách thế nào?** Đây là việc Flask làm giùm bạn khi tạo `request.args`; tự viết lại bằng `split` ([bài 8](#l08-split)) để hiểu:
+
+1. `'number1=10&number2=20'.split('&')` → `['number1=10', 'number2=20']`.
+2. Mỗi phần `split('=')` → `['number1', '10']`: tên và giá trị.
+3. Cất vào dictionary: `{'number1': '10', 'number2': '20'}`. Giá trị vẫn là **chuỗi**.
+:::
+
+```py run
+def parse_query(qs):
+    args = {}
+    for pair in qs.split('&'):
+        name, value = pair.split('=')
+        args[name] = value
+    return args
+
+args = parse_query('number1=10&number2=20')
+print(args)
+print(float(args.get('number1')) + float(args.get('number2')))
+```
+
+:::key
+Query string `/sum?number1=10&number2=20` → `request.args.get(...)`. Biến đường dẫn `/echo/<text>` → tham số `text` của hàm. Cả hai đều cho **chuỗi**.
+:::
+
+@concept ferr | Xử lý lỗi phía server: **404** và **400/500**
+
+Có ít nhất hai lỗi chắc chắn gặp:
+
+| Tình huống | URL ví dụ | Lỗi mặc định |
+|---|---|---|
+| Gọi **endpoint không tồn tại** | `http://127.0.0.1:5000/dum/42/117` | **404** Not Found |
+| Endpoint đúng nhưng **không tính được** vì input không phải số | `http://127.0.0.1:5000/sum/4t2/117` | **500** Internal Server Error |
+
+### Xử lý 404 bằng `@app.errorhandler()`
+
+```py
+@app.errorhandler(404)
+def page_not_found(error_code):
+    response = {
+        "message": "Invalid endpoint",
+        "status": 404
+    }
+    json_response = json.dumps(response)
+    http_response = Response(response=json_response, status=404,
+                             mimetype="application/json")
+    return http_response
+```
+
+Decorator `@app.errorhandler(404)` bảo Flask: "mỗi khi có lỗi 404, hãy gọi hàm này". Thay vì trang lỗi mặc định, client nhận JSON rõ ràng. `Response(...)` (import từ flask) cho phép tự đặt **status code** và kiểu dữ liệu (`mimetype="application/json"`).
+
+### Xử lý input sai bằng try-except, trả 400 thay vì 500
+
+`float('4t2')` báo **ValueError**. Nếu không bắt, Flask trả **500** (lỗi server chưa được xử lý). Bắt lỗi rồi trả **400** (Bad Request: lỗi do input của người dùng) là đúng nghĩa hơn:
+
+```py
+def calculate_sum(number1, number2):
+    try:
+        number1 = float(number1)
+        number2 = float(number2)
+        total_sum = number1 + number2
+        response = {
+            "number1": number1,
+            "number2": number2,
+            "total_sum": total_sum,
+            "status": 200
+        }
+        return response
+
+    except ValueError:
+        response = {
+            "message": "Invalid number as addend",
+            "status": 400
+        }
+        json_response = json.dumps(response)
+        http_response = Response(response=json_response, status=400,
+                                 mimetype="application/json")
+        return http_response
+```
+
+Bản chạy thử được (thay `Response` bằng việc trả dictionary để xem logic):
+
+```py run
+def calculate_sum(number1, number2):
+    try:
+        number1 = float(number1)
+        number2 = float(number2)
+        return {"number1": number1, "number2": number2,
+                "total_sum": number1 + number2, "status": 200}
+    except ValueError:
+        return {"message": "Invalid number as addend", "status": 400}
+
+print(calculate_sum("42", "117"))
+print(calculate_sum("4t2", "117"))
+```
+
+### Bảng status code hay gặp
+
+| Code | Ý nghĩa | Khi nào |
+|---|---|---|
+| **200** | OK | Request thành công |
+| **400** | Bad Request | Input người dùng sai (ví dụ không phải số), đã được bắt lỗi |
+| **404** | Not Found | Endpoint không tồn tại |
+| **500** | Internal Server Error | Lỗi phía server **chưa được xử lý** |
+
+Mẹo nhớ: **4xx** là lỗi phía **client** (gọi sai), **5xx** là lỗi phía **server**.
+
+:::err
+- Nhầm 404 (endpoint sai) với 500 (endpoint đúng nhưng server xử lý lỗi).
+- Bắt `except ValueError` nhưng vẫn trả status 200 → client tưởng thành công.
+:::
+
+:::key
+404: endpoint không tồn tại → `@app.errorhandler(404)`. Input sai → `try/except ValueError` trả **400** thay vì để thành **500**. 200 OK.
+:::
+
+@section cmp | Client và server trong bài
+
+| | Phần A: client | Phần B: server |
+|---|---|---|
+| Thư viện | `requests` | `Flask` |
+| Việc chính | Gửi request, đọc response | Định nghĩa endpoint, trả response |
+| Lệnh tiêu biểu | `requests.get(url).json()` | `@app.route('/sum')`, `return {...}` |
+| Xử lý lỗi | `status_code == 200` + `except RequestException` | `@app.errorhandler(404)`, `except ValueError` → 400 |
+
+@section sum | Tóm tắt bài
+
+- Client gửi HTTP request, server trả response (dữ liệu + status code).
+- 5 method: GET đọc, POST tạo mới, PUT thay thế, PATCH sửa, DELETE xoá.
+- `requests.get(url).json()`; in đẹp bằng `json.dumps(obj, indent=2)`; truy cập `a["show"]["name"]`.
+- Lỗi API: kiểm tra `status_code` và `try/except requests.exceptions.RequestException`.
+- Flask (microframework): `@app.route`, `request.args.get`, `return` dict (JSON), `app.run()`.
+- Tham số: query string `?a=1&b=2` hoặc biến đường dẫn `/<text>`; đều là chuỗi.
+- 404 bằng `@app.errorhandler(404)`; input sai trả 400 thay vì 500.
+
+@check
+?? Năm thao tác HTTP là gì? Cái nào tạo mới, cái nào thay thế?
+=> GET (đọc), POST (**tạo mới**), PUT (**thay thế**), PATCH (sửa một phần), DELETE (xoá).
+?? Error handling khi gọi API dựa trên hai yếu tố nào?
+=> (1) HTTP status code nhận được cùng response (`response.status_code`); (2) exception trong chương trình Python (`try/except`).
+?? Khi nào trả 404, khi nào là 500? Vì sao nên bắt ValueError để trả 400?
+=> 404: endpoint không tồn tại. 500: endpoint đúng nhưng server gặp lỗi chưa xử lý (như `float('4t2')`). Bắt ValueError trả 400 để báo rõ lỗi là do input của người dùng.

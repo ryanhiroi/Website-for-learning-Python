@@ -1,0 +1,373 @@
+@section big | Bài này nói về gì?
+
+Ở bài 6, muốn lấy tên miền ra khỏi một dòng email, bạn phải `find('@')`, rồi `find(' ', atpos)`, rồi cắt chuỗi: ba dòng code cho một việc nhỏ. Nếu yêu cầu phức tạp hơn, như "lấy mọi con số có dấu chấm ở cuối các dòng bắt đầu bằng X-", thì code `find` sẽ dài và rối.
+
+[[Regular expression|biểu thức chính quy]] (biểu thức chính quy, gọi tắt là **regex**) là một ngôn ngữ nhỏ để **mô tả hình dạng** của chuỗi cần tìm. Bạn viết một "mẫu" (pattern) như `\S+@\S+` ("một cụm không có dấu cách, rồi @, rồi một cụm không có dấu cách"), và Python tìm hoặc tách giùm bạn. Regex rất cô đọng nên lúc đầu khó đọc, nhưng chỉ cần thuộc **bảng tra nhanh** là bạn làm được hầu hết câu trong đề.
+
+@section pre | Kiến thức cần có trước
+
+- `find()`, `startswith()`, slicing và mẫu tách host ([bài 6, parsing](#l06-parse)).
+- Vòng lặp và `continue` ([bài 5](#l05-break)).
+- `import` một module ([bài 4, module](#l04-module)).
+- Đọc file từng dòng bằng `for line in open(...)` sẽ học kỹ ở [bài 13](#l13); ở đây bạn chỉ cần biết mỗi vòng lặp cho một dòng.
+
+@concept guide | **Quick guide**: bảng ký hiệu phải thuộc
+
+Regex gồm các ký tự thường (khớp đúng chính nó, như `F`, `@`, `:`) và các [[metacharacter|ký tự đặc biệt]] (ký tự đánh dấu) mang nghĩa riêng. Đây là bảng tra nhanh của slide, **học thuộc**:
+
+| Ký hiệu | Ý nghĩa | Ví dụ | Khớp với |
+|---|---|---|---|
+| `^` | **Đầu dòng** | `^From:` | dòng bắt đầu bằng `From:` |
+| `$` | **Cuối dòng** | `edu$` | dòng kết thúc bằng `edu` |
+| `.` | **Một ký tự bất kỳ** | `a.c` | `abc`, `a-c`, `a c` |
+| `\s` | Một ký tự **khoảng trắng** | `a\sb` | `a b` |
+| `\S` | Một ký tự **không phải khoảng trắng** | `\S+` | `stephen@uct.ac.za` |
+| `*` | Ký tự trước lặp **0 lần trở lên** | `ab*` | `a`, `ab`, `abbb` |
+| `*?` | Như `*` nhưng **non-greedy** | | |
+| `+` | Ký tự trước lặp **1 lần trở lên** | `ab+` | `ab`, `abbb` (không khớp `a`) |
+| `+?` | Như `+` nhưng **non-greedy** | | |
+| `[aeiou]` | **Một** ký tự trong tập liệt kê | `[aeiou]` | `a` hoặc `e`... |
+| `[^XYZ]` | Một ký tự **không** thuộc tập | `[^ ]` | mọi ký tự trừ dấu cách |
+| `[a-z0-9]` | Tập viết dạng **khoảng** | `[0-9]+` | `2026`, `42` |
+| `( )` | Đánh dấu phần cần **trích xuất** | `@(\S+)` | chỉ lấy phần sau `@` |
+| `\` | **Escape**: biến ký tự đặc biệt thành ký tự thường | `\$` | dấu `$` thật |
+
+:::ana
+Regex giống "từ khoá tìm kiếm thông minh". Bạn tìm file trên máy bằng `*.txt` để lấy mọi file đuôi txt: dấu `*` ở đó là ký tự đại diện ([[wild card|ký tự đại diện]]). Regex là phiên bản mạnh hơn rất nhiều: bạn mô tả được "bắt đầu bằng X", "là chữ số", "lặp ít nhất một lần"...
+
+**Khác ở chỗ:** trong tìm file, `*` nghĩa là "chuỗi bất kỳ". Trong regex, `*` chỉ nghĩa là "lặp ký tự **đứng trước** 0 lần trở lên"; muốn "chuỗi bất kỳ" phải viết `.*`.
+:::
+
+:::err
+- `^` có **hai nghĩa**: đứng đầu pattern là "đầu dòng" (`^From`), đứng đầu trong ngoặc vuông là "phủ định" (`[^ ]`).
+- Nhầm `*` (0 lần trở lên, có thể không có) với `+` (ít nhất 1 lần).
+- Nhầm `\s` (khoảng trắng) với `\S` (không phải khoảng trắng). Chữ hoa là phủ định.
+:::
+
+:::key
+`^` đầu dòng, `$` cuối dòng, `.` một ký tự bất kỳ, `\s` khoảng trắng, `\S` không phải khoảng trắng, `*` 0+ lần, `+` 1+ lần, `[...]` tập ký tự, `[^...]` phủ định tập, `()` phần trích xuất, `\` escape.
+:::
+
+@concept search | **re.search()**: có khớp hay không
+
+Muốn dùng regex phải `import re` trước. Hàm đầu tiên là `re.search(pattern, chuoi)`: trả về một kết quả "khớp" nếu tìm thấy, hoặc `None` nếu không. Trong câu `if`, ta dùng nó như `True`/`False`.
+
+`re.search` thay thế được cho `find()` và `startswith()` của bài 6:
+
+```py run
+import re
+hand = open('mbox-short.txt')
+for line in hand:
+    line = line.rstrip()
+    if re.search('From:', line):
+        print(line)
+```
+
+Dòng trên tương đương `if line.find('From:') >= 0:`. Giờ thêm `^` để chỉ lấy dòng **bắt đầu** bằng `From:`, tương đương `startswith('From:')`:
+
+```py run
+import re
+hand = open('mbox-short.txt')
+for line in hand:
+    line = line.rstrip()
+    if re.search('^X-DSPAM-Confidence:', line):
+        print(line)
+```
+
+Web này có sẵn file `mbox-short.txt` (định dạng giống file mẫu của py4e) để bạn chạy thử ngay.
+
+:::book
+**Mẹo viết pattern**: nên viết dưới dạng [[raw string|chuỗi thô]] (chuỗi thô), tức là thêm chữ `r` trước dấu nháy: `r'\S+@\S+'`. Không có `r`, Python có thể hiểu nhầm dấu `\`, và từ Python 3.12 sẽ hiện cảnh báo `SyntaxWarning: invalid escape sequence`. Slide viết không có `r` cho gọn; cả hai đều chạy, nhưng trong bài làm hãy dùng `r'...'`.
+:::
+
+:::key
+`import re`. `re.search(pat, s)` cho biết có khớp hay không (dùng trong `if`). `^` thay cho `startswith`.
+:::
+
+@concept wild | **Wild-card**: `.`, `*`, `+` và `\S`
+
+Ghép các ký hiệu lại, bạn mô tả được những mẫu rất linh hoạt. Xét pattern `^X.*:`:
+
+- `^X` → dòng bắt đầu bằng chữ `X`,
+- `.` → rồi một ký tự bất kỳ,
+- `*` → lặp lại ký tự bất kỳ đó 0 lần trở lên (`.*` = "chuỗi bất kỳ"),
+- `:` → rồi tới một dấu hai chấm.
+
+Pattern này khớp `X-Sieve: CMU Sieve 2.3` và `X-DSPAM-Result: Innocent`. Nhưng nó cũng khớp cả `X-Plane is behind schedule: two weeks` (có dấu cách) và `X-: Very short`, những dòng ta không muốn.
+
+**Siết chặt hơn** bằng `^X-\S+:`:
+
+- `X-` → phải có đúng `X-`,
+- `\S+` → **ít nhất một** ký tự **không phải khoảng trắng**,
+- `:` → rồi dấu hai chấm.
+
+Bây giờ `X-Plane is behind schedule:` không khớp (có dấu cách giữa chừng), `X-:` cũng không khớp (`+` cần ít nhất 1 ký tự).
+
+```py run
+import re
+lines = ['X-Sieve: CMU Sieve 2.3', 'X-DSPAM-Result: Innocent',
+         'X-Plane is behind schedule: two weeks', 'X-: Very short']
+for line in lines:
+    loose = re.search(r'^X.*:', line) is not None
+    tight = re.search(r'^X-\S+:', line) is not None
+    print(loose, tight, line)
+```
+
+:::ex
+**Pattern `^X-\S+:` có khớp `X-Plane is behind schedule: two weeks` không?**
+
+1. `^X-` khớp `X-` ở đầu dòng. Tốt.
+2. `\S+` khớp càng nhiều ký tự không phải khoảng trắng càng tốt: `Plane`. Tới dấu cách thì phải dừng.
+3. Ngay sau `Plane` pattern cần dấu `:`, nhưng ký tự tiếp theo là dấu cách. **Không khớp.**
+
+Kết quả: không khớp. Đó chính là mục đích của việc thay `.*` bằng `\S+`.
+:::
+
+:::err
+- Viết `.*` khi chỉ muốn một từ: `.` khớp cả dấu cách nên dễ "ăn" quá nhiều.
+- Quên rằng `+` cần ít nhất một ký tự, còn `*` cho phép không có ký tự nào.
+:::
+
+:::key
+`.*` = chuỗi bất kỳ (kể cả rỗng). `\S+` = một cụm liền không có dấu cách (ít nhất 1 ký tự). Dùng `\S+` để siết pattern chặt hơn.
+:::
+
+@concept findall | **re.findall()**: trích xuất dữ liệu
+
+`re.search()` chỉ trả lời "có hay không". Muốn **lấy ra** các đoạn khớp, dùng `re.findall(pattern, chuoi)`: nó trả về một **list** các chuỗi con khớp, hoặc **list rỗng** `[]` nếu không có gì.
+
+```py run
+import re
+x = 'My 2 favorite numbers are 19 and 42'
+y = re.findall(r'[0-9]+', x)
+print(y)
+y = re.findall(r'[AEIOU]+', x)
+print(y)
+```
+
+`[0-9]+` nghĩa là "một hoặc nhiều chữ số liền nhau", nên lấy được `'2'`, `'19'`, `'42'`. Kết quả là **chuỗi** chứ không phải số; muốn tính toán phải `int()`. `[AEIOU]+` tìm nguyên âm **viết hoa**, chuỗi không có nên trả `[]`.
+
+| Hàm | Giống với | Trả về |
+|---|---|---|
+| `re.search(pat, s)` | `find()` / `startswith()` | Có khớp hay không (dùng như True/False) |
+| `re.findall(pat, s)` | `find()` + slicing | **List** các chuỗi khớp (rỗng nếu không có) |
+
+```py run
+import re
+x = 'From stephen.marquard@uct.ac.za Sat Jan  5 09:14:16 2008'
+y = re.findall(r'\S+@\S+', x)
+print(y)
+```
+
+:::ana
+`re.search` giống hỏi "trong túi có kẹo không?", câu trả lời là có/không. `re.findall` giống "đổ hết kẹo trong túi ra đĩa": bạn nhận được cả đĩa kẹo (list), túi rỗng thì nhận đĩa trống.
+:::
+
+:::err
+- Nhầm `re.search()` (có/không) với `re.findall()` (**list**).
+- Truy cập `stuff[0]` khi `findall` trả list rỗng → **IndexError**. Luôn kiểm tra `len(stuff)` trước.
+- Quên kết quả là chuỗi: `'19' + '42'` ra `'1942'`, không phải 61.
+:::
+
+:::key
+`re.findall(pat, s)` trả **list** chuỗi khớp, rỗng thì `[]`. Kết quả là chuỗi, muốn tính toán phải `int()`/`float()`.
+:::
+
+@concept greedy | **Greedy** và **non-greedy**: ra thi rất nhiều
+
+`*` và `+` mặc định là [[greedy|tham lam]] (tham lam): chúng cố khớp chuỗi **dài nhất có thể**.
+
+```py run
+import re
+x = 'From: Using the : character'
+y = re.findall(r'^F.+:', x)
+print(y)
+```
+
+`^F.+:` = bắt đầu bằng `F`, rồi một hoặc nhiều ký tự bất kỳ, rồi dấu `:`. Có hai dấu `:` trong chuỗi. Vì tham lam, `.+` "ăn" tới dấu `:` **cuối cùng**, nên kết quả là `'From: Using the :'`.
+
+Thêm dấu `?` ngay sau `*` hoặc `+` để thành [[non-greedy|không tham lam]] (không tham lam): khớp chuỗi **ngắn nhất có thể**.
+
+```py run
+import re
+x = 'From: Using the : character'
+y = re.findall(r'^F.+?:', x)
+print(y)
+```
+
+Giờ `.+?` dừng ở dấu `:` **đầu tiên**, kết quả là `'From:'`.
+
+:::ex
+**`re.findall('^A.+?b', 'Aaaab bbb')` và `re.findall('^A.+b', 'Aaaab bbb')` trả về gì?**
+
+1. Cả hai cần: bắt đầu bằng `A`, ít nhất một ký tự bất kỳ, rồi kết thúc bằng chữ `b`.
+2. Chuỗi có bốn chữ `b`: ở vị trí 4, và ba chữ trong `bbb`.
+3. Non-greedy `.+?` dừng ở chữ `b` **đầu tiên** → `['Aaaab']`.
+4. Greedy `.+` kéo tới chữ `b` **cuối cùng** → `['Aaaab bbb']`.
+:::
+
+```py run
+import re
+print(re.findall(r'^A.+?b', 'Aaaab bbb'))
+print(re.findall(r'^A.+b', 'Aaaab bbb'))
+```
+
+:::ana
+Greedy giống người ăn buffet lấy đầy đĩa tới mức tối đa. Non-greedy giống người lấy vừa đủ một miếng rồi dừng. Cả hai đều tuân thủ "luật" (pattern), chỉ khác là lấy nhiều nhất hay ít nhất.
+:::
+
+:::err
+- Quên rằng mặc định là greedy: `.+:` lấy tới dấu `:` **cuối cùng**, không phải đầu tiên.
+- Đặt `?` sai chỗ: phải ngay sau `+` hoặc `*`, thành `+?` hoặc `*?`.
+:::
+
+:::key
+`.+` và `.*` greedy: lấy dài nhất. `.+?` và `.*?` non-greedy: lấy ngắn nhất. `'^F.+:'` → `'From: Using the :'`; `'^F.+?:'` → `'From:'`.
+:::
+
+@concept group | Dấu ngoặc **( )**: chọn phần cần lấy
+
+Đôi khi pattern cần một phần để **định vị** nhưng bạn không muốn phần đó trong kết quả. Dấu ngoặc `()` nói với `findall`: "khớp cả pattern, nhưng **chỉ trả về** phần trong ngoặc". Bản thân dấu ngoặc **không** nằm trong kết quả.
+
+```py run
+import re
+x = 'From stephen.marquard@uct.ac.za Sat Jan  5 09:14:16 2008'
+print(re.findall(r'\S+@\S+', x))
+print(re.findall(r'^From (\S+@\S+)', x))
+print(re.findall(r'^From .*@([^ ]*)', x))
+```
+
+- Dòng 2: lấy cả email, không cần ngoặc.
+- Dòng 3: pattern buộc dòng phải bắt đầu bằng `From `, nhưng nhờ ngoặc, chữ `From ` không có trong kết quả.
+- Dòng 4: chỉ lấy phần sau `@` cho tới dấu cách: tên miền.
+
+:::ana
+Dấu ngoặc giống khung ngắm của máy ảnh. Bạn nhìn cả khung cảnh (toàn bộ pattern) để biết mình đang đứng đâu, nhưng chỉ phần trong khung ngắm mới được chụp lại (trả về).
+:::
+
+:::err
+- Tưởng phần ngoài ngoặc cũng được trả về. Khi có ngoặc, `findall` chỉ trả phần trong ngoặc.
+:::
+
+:::key
+`()` đánh dấu phần trích xuất: `re.findall(r'^From (\S+@\S+)', line)` trả về chỉ email, không có chữ `From `.
+:::
+
+@concept host | So sánh ba cách lấy tên miền (host)
+
+Cùng một bài toán, lấy `uct.ac.za` từ `From stephen.marquard@uct.ac.za Sat Jan  5 09:14:16 2008`, có ba cách bạn đã/sẽ học:
+
+**(a) find + slicing** ([bài 6](#l06-parse)):
+
+```py run
+data = 'From stephen.marquard@uct.ac.za Sat Jan  5 09:14:16 2008'
+atpos = data.find('@')
+sppos = data.find(' ', atpos)
+host = data[atpos + 1 : sppos]
+print(host)
+```
+
+**(b) Double split pattern** ([bài 8](#l08-double)):
+
+```py run
+line = 'From stephen.marquard@uct.ac.za Sat Jan  5 09:14:16 2008'
+words = line.split()
+email = words[1]
+pieces = email.split('@')
+print(pieces[1])
+```
+
+**(c) Regex**:
+
+```py run
+import re
+lin = 'From stephen.marquard@uct.ac.za Sat Jan  5 09:14:16 2008'
+y = re.findall(r'@([^ ]*)', lin)
+print(y)
+y = re.findall(r'^From .*@([^ ]*)', lin)
+print(y)
+```
+
+Giải thích `@([^ ]*)`: tìm dấu `@`, rồi bắt đầu lấy `(`, gồm các ký tự **không phải dấu cách** `[^ ]`, lặp 0 lần trở lên `*`, kết thúc lấy `)`. Bản thứ hai chặt hơn: bắt buộc dòng bắt đầu bằng `From `.
+
+| Cách | Số dòng | Ưu điểm | Nhược điểm |
+|---|---|---|---|
+| find + slice | 3 | Dễ hiểu từng bước | Dài, dễ sai chỉ số |
+| Double split | 3–4 | Dễ đọc, không cần nhớ ký hiệu | Phụ thuộc vị trí từ trong dòng |
+| Regex | 1 | Ngắn, mạnh, linh hoạt | Khó đọc nếu không thuộc ký hiệu |
+
+:::key
+Ba cách tách host: find + slice, double split, regex `@([^ ]*)`. Regex ngắn nhất; kết quả `findall` là **list**.
+:::
+
+@concept spam | Ví dụ thực tế: tìm **spam confidence** lớn nhất
+
+Chương trình dưới đây gom mọi con số ở các dòng `X-DSPAM-Confidence:` rồi in giá trị lớn nhất. Đây là bài mẫu rất sát đề.
+
+```py run
+import re
+hand = open('mbox-short.txt')
+numlist = list()
+for line in hand:
+    line = line.rstrip()
+    stuff = re.findall(r'^X-DSPAM-Confidence: ([0-9.]+)', line)
+    if len(stuff) != 1:
+        continue
+    num = float(stuff[0])
+    numlist.append(num)
+print('Maximum:', max(numlist))
+```
+
+:::ex
+**Giải thích từng dòng quan trọng.**
+
+1. `([0-9.]+)`: lấy một hoặc nhiều ký tự là **chữ số hoặc dấu chấm**. Trong ngoặc vuông, dấu `.` là dấu chấm thật, không phải "ký tự bất kỳ".
+2. Với dòng không khớp, `findall` trả `[]`, có độ dài 0.
+3. `if len(stuff) != 1: continue` bỏ qua mọi dòng không có đúng một kết quả. Đây là cách **lọc an toàn**: không bao giờ truy cập `stuff[0]` khi list rỗng.
+4. `float(stuff[0])`: kết quả của `findall` là chuỗi, phải đổi sang số.
+5. `numlist.append(num)` gom vào list, cuối cùng `max(numlist)` lấy số lớn nhất ([bài 8](#l08-builtin)).
+:::
+
+:::err
+- Bỏ qua bước `len(stuff) != 1` rồi viết `stuff[0]` → IndexError ở dòng đầu tiên không khớp.
+- Quên `float()` → `max` so sánh chuỗi chứ không so số.
+:::
+
+:::key
+Mẫu chuẩn: `stuff = re.findall(pat, line)` → `if len(stuff) != 1: continue` → `float(stuff[0])`.
+:::
+
+@concept escape | **Escape character**: ký tự đặc biệt mang nghĩa đen
+
+Khi bạn muốn tìm chính ký tự `$`, `.`, `*`, `+`, `?`... (những ký tự vốn có nghĩa đặc biệt), hãy đặt dấu `\` phía trước. Việc này gọi là [[escape|thoát nghĩa đặc biệt]] (escape).
+
+```py run
+import re
+x = 'We just received $10.00 for cookies.'
+y = re.findall(r'\$[0-9.]+', x)
+print(y)
+```
+
+- `\$` = dấu đô la thật (không có `\`, `$` nghĩa là "cuối dòng").
+- `[0-9.]+` = một hoặc nhiều chữ số hoặc dấu chấm.
+
+:::key
+`\` + ký tự đặc biệt = ký tự đó theo nghĩa đen: `\$`, `\.`, `\+`. Trong `[...]`, dấu `.` vốn đã là dấu chấm thật.
+:::
+
+@section sum | Tóm tắt bài
+
+- Regex mô tả "hình dạng" chuỗi cần tìm; phải `import re`; nên viết pattern dạng `r'...'`.
+- Bảng tra: `^ $ . \s \S * + *? +? [ ] [^ ] ( ) \`.
+- `re.search()` → có khớp không. `re.findall()` → **list** chuỗi khớp (rỗng nếu không có).
+- `*`, `+` greedy (dài nhất); thêm `?` thành non-greedy (ngắn nhất).
+- `()` chọn phần trích xuất; phần ngoài ngoặc không được trả về.
+- Mẫu an toàn: `if len(stuff) != 1: continue` trước khi dùng `stuff[0]`.
+
+@check
+?? `re.findall()` trả về gì khi không khớp gì?
+=> Một list rỗng `[]`.
+?? `^` ở đầu pattern nghĩa là gì? Còn `[^abc]`?
+=> `^` ở đầu pattern là khớp đầu dòng. `[^abc]` là một ký tự **không** phải a, b hay c.
+?? Làm sao biến `+` thành non-greedy? `re.findall('^F.+:', 'From: Using the : character')` trả gì?
+=> Thêm `?`: `+?`. Greedy nên trả `['From: Using the :']` (tới dấu `:` cuối cùng).

@@ -1,0 +1,447 @@
+@section big | Bài này nói về gì?
+
+Cho tới giờ, chương trình của bạn chạy thẳng một mạch từ trên xuống. Nhưng đời thật cần **lựa chọn**: *nếu* điểm từ 5 trở lên *thì* đậu, *còn không thì* rớt. Bài này dạy câu lệnh `if` để chương trình biết rẽ nhánh.
+
+Bạn cũng sẽ học một điều rất "Python": **thụt lề (indentation) chính là cú pháp**. Cuối bài là `try/except`, cái "lưới an toàn" giúp chương trình không chết khi người dùng gõ bậy, ví dụ gõ chữ vào chỗ cần nhập số.
+
+@section pre | Kiến thức cần có trước
+
+- Biến và lệnh gán `=` ([bài 2, assignment](#l02-assign)).
+- Kiểu `int`, `float`, `str` và chuyển đổi `int()`, `float()`, cùng lỗi `ValueError` ([bài 2, type](#l02-type)).
+- `input()` luôn trả về chuỗi ([bài 2, input](#l02-input)).
+
+@concept cmp | **Comparison operators** và **Boolean expressions**
+
+Một [[Boolean expression|biểu thức đúng/sai]] (biểu thức Boolean) là một câu hỏi mà câu trả lời chỉ có thể là `True` (đúng) hoặc `False` (sai). Ta tạo nó bằng các [[comparison operator|toán tử so sánh]] (toán tử so sánh):
+
+| Python | Nghĩa | Ví dụ với `x = 5` | Kết quả |
+|---|---|---|---|
+| `<` | nhỏ hơn | `x < 10` | `True` |
+| `<=` | nhỏ hơn hoặc bằng | `x <= 5` | `True` |
+| `==` | **bằng** (so sánh) | `x == 6` | `False` |
+| `>=` | lớn hơn hoặc bằng | `x >= 6` | `False` |
+| `>` | lớn hơn | `x > 4` | `True` |
+| `!=` | khác | `x != 6` | `True` |
+
+Điểm quan trọng: biểu thức so sánh chỉ **đọc** giá trị của biến chứ **không thay đổi** biến. `x == 6` không biến `x` thành 6.
+
+```py run
+x = 5
+print(x == 5, x > 4, x != 6, x >= 6)
+print(type(x == 5))
+if x == 5:
+    print('Equals 5')
+```
+
+### `=` và `==`: lỗi kinh điển số một
+
+- `x = 5` là **gán**: cất 5 vào `x`.
+- `x == 5` là **hỏi**: `x` có bằng 5 không? Trả về `True`/`False`.
+
+Viết `if x = 5:` sẽ bị **SyntaxError**, vì Python không cho phép gán trong điều kiện `if`.
+
+### So sánh chuỗi
+
+`==` dùng được với chuỗi và **phân biệt hoa thường**: `'Audi' == 'audi'` là `False`. Muốn so sánh không phân biệt hoa thường thì chuyển cả hai về chữ thường bằng `.lower()` trước (xem [bài 6](#l06-methods)).
+
+:::ana
+Toán tử so sánh giống câu hỏi của bảo vệ ở cổng: "Bạn đủ 18 tuổi chưa?". Câu trả lời chỉ là có hoặc không. Hỏi xong thì tuổi của bạn vẫn y nguyên, câu hỏi không làm bạn già đi hay trẻ lại.
+:::
+
+:::err
+- Viết `if x = 5:` thay vì `if x == 5:` → **SyntaxError**.
+- Viết `=<` hay `=>`. Đúng là `<=` và `>=` (dấu `=` luôn đứng sau).
+- Quên rằng `'5' == 5` là `False`: một bên là chuỗi, một bên là số.
+:::
+
+:::key
+So sánh trả về `True`/`False` và không đổi biến. `=` là gán, `==` là so sánh. Sáu toán tử: `< <= == >= > !=`.
+:::
+
+@concept logic | **Logical operators**: `and`, `or`, `not` và toán tử `in`
+
+Nhiều khi bạn cần kiểm tra **hai điều kiện cùng lúc**. Python có ba [[logical operator|toán tử logic]] (toán tử logic):
+
+| Toán tử | Đúng khi nào | Ví dụ (`age = 20`) | Kết quả |
+|---|---|---|---|
+| `and` | **cả hai** vế đều đúng | `age >= 18 and age <= 25` | `True` |
+| `or` | **ít nhất một** vế đúng | `age < 13 or age > 65` | `False` |
+| `not` | đảo ngược | `not age > 30` | `True` |
+
+```py run
+age_0 = 22
+age_1 = 18
+print(age_0 >= 21 and age_1 >= 21)
+print(age_0 >= 21 or age_1 >= 21)
+score = 0.85
+print(score >= 0 and score <= 1)
+```
+
+:::book
+Sách Python Crash Course thêm hai toán tử rất tiện là `in` và `not in`, để hỏi "giá trị này có nằm trong một danh sách không":
+
+```py run
+banned_users = ['andrew', 'carolina', 'david']
+user = 'marie'
+if user not in banned_users:
+    print(f"{user.title()}, you can post a response if you wish.")
+print('andrew' in banned_users)
+```
+
+Sách cũng chỉ một mẹo: danh sách rỗng được Python coi là `False`, có phần tử thì coi là `True`. Vì vậy `if requested_toppings:` nghĩa là "nếu danh sách không rỗng". Bạn sẽ học kỹ list ở [bài 8](#l08).
+:::
+
+### Short-circuit evaluation: dừng sớm khi đã biết kết quả
+
+Với `and`, nếu vế trái đã `False` thì cả biểu thức chắc chắn `False`, nên Python **không tính** vế phải nữa. Với `or`, nếu vế trái đã `True` thì cũng dừng luôn. Hành vi này gọi là [[short-circuit evaluation|đánh giá rút gọn]] (đánh giá rút gọn), và ta dùng nó làm "lính gác" chặn lỗi:
+
+```py run
+x = 6
+y = 0
+print(y != 0 and (x / y) > 2)
+```
+
+Vì `y != 0` là `False`, Python dừng luôn và không chạy `x / y`, nhờ đó tránh được `ZeroDivisionError`. Đảo thứ tự thành `(x / y) > 2 and y != 0` thì chương trình sẽ báo lỗi chia cho 0.
+
+:::ana
+`and` giống điều kiện vào rạp phim 18+: phải **vừa** có vé **vừa** đủ tuổi. `or` giống được giảm giá nếu bạn là sinh viên **hoặc** người cao tuổi, chỉ cần một trong hai.
+
+Short-circuit giống bảo vệ soát vé trước: không có vé thì khỏi cần xem chứng minh thư.
+:::
+
+:::err
+- Viết `if x > 0 and < 10:`. Phải lặp lại tên biến: `if x > 0 and x < 10:`.
+- Viết `if day == 'Sat' or 'Sun':`. Vế `'Sun'` luôn được coi là đúng, nên điều kiện **luôn True**. Đúng là `if day == 'Sat' or day == 'Sun':`.
+- Nhầm `and` với `or` khi đề nói "nằm ngoài khoảng 0 đến 1": đúng là `score < 0 or score > 1`.
+:::
+
+:::key
+`and` = cả hai đúng, `or` = một trong hai đúng, `not` = đảo ngược. `in` / `not in` kiểm tra phần tử có trong danh sách hay không. Python dừng sớm (short-circuit) khi đã biết kết quả.
+:::
+
+@concept indent | **One-way decisions** và **indentation**
+
+Câu lệnh `if` đơn giản nhất: *nếu điều kiện đúng thì làm khối lệnh này, sai thì bỏ qua*. Đây gọi là [[one-way decision|rẽ nhánh một chiều]] (rẽ nhánh một chiều).
+
+```py run
+x = 5
+print('Before 5')
+if x == 5:
+    print('Is 5')
+    print('Is Still 5')
+    print('Third 5')
+print('Afterwards 5')
+```
+
+Cấu trúc gồm: từ khoá `if`, điều kiện, **dấu hai chấm** `:`, rồi một khối lệnh **thụt lề** vào trong.
+
+### Indentation là cú pháp
+
+Nhiều ngôn ngữ như C, Java dùng ngoặc nhọn `{ }` để gom khối lệnh. Python dùng [[indentation|thụt lề]] (thụt lề). Bốn quy tắc:
+
+1. **Tăng** thụt lề sau dòng kết thúc bằng `:` (như `if`, `for`, `while`, `def`).
+2. **Giữ nguyên** mức thụt lề cho mọi dòng thuộc cùng khối.
+3. **Giảm** thụt lề về mức của `if` để báo khối đã kết thúc.
+4. Dòng trống và dòng chỉ có comment **không ảnh hưởng** tới thụt lề.
+
+Chuẩn là **4 dấu cách** mỗi mức. Trộn phím Tab với dấu cách có thể gây [[IndentationError|lỗi thụt lề]].
+
+### Nested decisions: if lồng trong if
+
+```py run
+x = 42
+if x > 1:
+    print('More than one')
+    if x < 100:
+        print('Less than 100')
+print('All done')
+```
+
+`if x < 100` nằm **bên trong** khối của `if x > 1`, nên nó chỉ được kiểm tra khi `x > 1` đúng. Đây gọi là [[nested decision|rẽ nhánh lồng nhau]] (rẽ nhánh lồng nhau). Mức thụt lề cho bạn biết dòng nào thuộc `if` nào.
+
+:::ex
+**Đoạn sau in gì khi `x = 0`?**
+
+```py
+x = 0
+if x > 1:
+    print('More than one')
+    if x < 100:
+        print('Less than 100')
+print('All done')
+```
+
+1. Kiểm tra `x > 1`: `0 > 1` là sai, nên **bỏ qua toàn bộ khối** thụt lề bên dưới, kể cả `if` lồng bên trong.
+2. Dòng `print('All done')` không thụt lề, nằm ngoài mọi khối, nên luôn chạy.
+
+**Output:** chỉ có `All done`. Python không bao giờ kiểm tra `x < 100` vì không vào được khối ngoài.
+:::
+
+:::ana
+Thụt lề giống mục lục của một cuốn sách: chương 1 viết sát lề, mục 1.1 thụt vào, mục 1.1.1 thụt vào nữa. Nhìn độ thụt là biết mục nào thuộc chương nào. Trong Python, nếu bạn thụt sai thì mục bị xếp nhầm chương, và chương trình chạy sai hoặc báo lỗi.
+:::
+
+:::err
+- Quên dấu `:` ở cuối dòng `if` → **SyntaxError**.
+- Quên thụt lề dòng bên dưới `if` → **IndentationError: expected an indented block**.
+- Thụt lề lệch nhau trong cùng một khối (3 dấu cách và 4 dấu cách) → IndentationError.
+- Thụt lề nhầm làm một lệnh lọt vào hoặc lọt ra khỏi khối `if`: không báo lỗi, nhưng chạy sai.
+:::
+
+:::key
+`if điều_kiện:` rồi khối thụt lề 4 dấu cách. Thụt lề quyết định dòng nào thuộc khối nào. Quên `:` → SyntaxError, thụt lề sai → IndentationError.
+:::
+
+@concept ifelse | **Two-way** và **multi-way**: `if / else` và `if / elif / else`
+
+### Two-way: if / else
+
+Khi muốn làm việc này *nếu đúng*, và việc kia *nếu sai*, dùng `else`. Đây là [[two-way decision|rẽ nhánh hai chiều]] (rẽ nhánh hai chiều): **luôn luôn có đúng một** nhánh chạy.
+
+```py run
+x = 4
+if x > 2:
+    print('Bigger')
+else:
+    print('Smaller')
+print('All done')
+```
+
+### Multi-way: if / elif / else
+
+`elif` là viết tắt của "else if". Python kiểm tra **lần lượt từ trên xuống**, gặp điều kiện **đúng đầu tiên** thì chạy nhánh đó và **bỏ qua tất cả các nhánh còn lại**. Nếu không điều kiện nào đúng, nhánh `else` chạy (nếu có). Đây là [[multi-way decision|rẽ nhánh nhiều chiều]] (rẽ nhánh nhiều chiều).
+
+```py run
+x = 5
+if x < 2:
+    print('small')
+elif x < 10:
+    print('Medium')
+else:
+    print('LARGE')
+print('All done')
+```
+
+Thử đổi `x` thành `0` (in `small`) hoặc `20` (in `LARGE`) bằng nút "Sửa code".
+
+- **Chỉ đúng một nhánh chạy**, dù nhiều điều kiện cùng đúng. Với `x = 0`, cả `x < 2` lẫn `x < 10` đều đúng, nhưng chỉ `small` được in.
+- `else` là **tuỳ chọn**. Nếu không có `else` và mọi điều kiện đều sai, thì không nhánh nào chạy.
+
+### Câu đố "nhánh chết" (dead branch): đề rất hay ra
+
+```py
+if x < 2:
+    print('Below 2')
+elif x < 20:
+    print('Below 20')
+elif x < 10:
+    print('Below 10')      # KHÔNG BAO GIỜ chạy
+else:
+    print('Something else')
+```
+
+Vì sao nhánh `x < 10` không bao giờ chạy? Mọi giá trị `x < 10` cũng thoả `x < 20`, mà `x < 20` đứng trước nên đã "bắt" mất rồi.
+
+```py
+if x < 2:
+    print('Below 2')
+elif x >= 2:
+    print('Two or more')
+else:
+    print('Something else')   # KHÔNG BAO GIỜ chạy
+```
+
+Hai điều kiện `x < 2` và `x >= 2` đã phủ kín mọi số, nên `else` không bao giờ có cơ hội.
+
+:::ex
+**Bài mẫu: đổi điểm (0.0 đến 1.0) ra grade.** Thang: ≥ 0.9 là A, ≥ 0.8 là B, ≥ 0.7 là C, ≥ 0.6 là D, còn lại là F.
+
+Vì sao phải xếp từ **cao xuống thấp**? Giả sử điểm 0.95. Nếu viết `elif score >= 0.6` lên đầu thì 0.95 cũng thoả `>= 0.6` và bị xếp nhầm thành D. Xếp từ cao xuống thì điều kiện đúng đầu tiên chính là grade đúng.
+
+```py run in="0.85"
+score = float(input('Enter score: '))
+if score >= 0.9:
+    print('A')
+elif score >= 0.8:
+    print('B')
+elif score >= 0.7:
+    print('C')
+elif score >= 0.6:
+    print('D')
+else:
+    print('F')
+```
+
+Với 0.85: `>= 0.9` sai, `>= 0.8` đúng → in `B` rồi dừng, không kiểm tra tiếp.
+:::
+
+:::book
+Sách Python Crash Course nhấn mạnh sự khác nhau giữa **chuỗi `if-elif-else`** và **nhiều câu `if` độc lập**. Chuỗi `if-elif` dừng ngay khi gặp nhánh đúng, hợp khi chỉ cần **một** kết quả. Nhiều câu `if` riêng lẻ thì kiểm tra **tất cả**, hợp khi có thể có **nhiều** điều đúng cùng lúc:
+
+```py run
+requested_toppings = ['mushrooms', 'extra cheese']
+if 'mushrooms' in requested_toppings:
+    print("Adding mushrooms.")
+if 'pepperoni' in requested_toppings:
+    print("Adding pepperoni.")
+if 'extra cheese' in requested_toppings:
+    print("Adding extra cheese.")
+```
+
+Nếu đổi hai `if` sau thành `elif`, chương trình chỉ thêm nấm rồi dừng, bỏ mất phô mai.
+:::
+
+:::ana
+`if/elif/else` giống bảng giá vé vào công viên: dưới 4 tuổi miễn phí, dưới 18 tuổi giá 25k, còn lại 40k. Nhân viên đọc từ trên xuống, khớp dòng nào thì tính dòng đó và **không đọc tiếp**.
+
+**Khác ở chỗ:** nhân viên có thể nhận ra bảng giá viết sai thứ tự và tự sửa, còn Python thì không. Viết sai thứ tự thì có nhánh chết hoặc kết quả sai, và Python không báo gì cả.
+:::
+
+:::err
+- Nghĩ nhiều nhánh `elif` có thể cùng chạy. **Chỉ một** nhánh chạy.
+- Xếp điều kiện sai thứ tự tạo ra **dead branch** (nhánh không bao giờ chạy).
+- Viết `else x > 5:`. `else` **không có điều kiện**, chỉ là `else:`.
+- Viết `elif` mà không có `if` đứng trước → SyntaxError.
+:::
+
+:::key
+`if/else`: luôn đúng một nhánh chạy. `if/elif/else`: chạy nhánh **đúng đầu tiên** rồi bỏ qua phần còn lại; `else` tuỳ chọn. Xếp điều kiện cẩn thận để không có nhánh chết.
+:::
+
+@concept try | **try / except**: lưới an toàn
+
+Có những dòng code có thể lỗi mà bạn không kiểm soát được, ví dụ `int()` khi người dùng gõ chữ. Nếu lỗi xảy ra mà không xử lý, chương trình **dừng ngay tại dòng lỗi** và in [[traceback|thông báo lỗi]].
+
+```py run
+astr = 'Hello Bob'
+istr = int(astr)
+print('First', istr)
+```
+
+Dòng 3 không bao giờ chạy, vì chương trình đã chết ở dòng 2 với `ValueError`.
+
+### Cách dùng try / except
+
+Bọc đoạn code "nguy hiểm" trong khối `try`. Nếu chạy êm thì Python **bỏ qua** khối `except`. Nếu có lỗi, Python **nhảy ngay** sang khối `except` và chương trình tiếp tục sống. Lỗi lúc chạy như thế này gọi là [[exception|ngoại lệ, lỗi khi chạy]] (ngoại lệ).
+
+```py run
+astr = 'Hello Bob'
+try:
+    istr = int(astr)
+except:
+    istr = -1
+print('First', istr)
+
+astr = '123'
+try:
+    istr = int(astr)
+except:
+    istr = -1
+print('Second', istr)
+```
+
+### Luồng chạy khi lỗi xảy ra giữa khối try
+
+Khi một dòng trong `try` gây lỗi, **các dòng còn lại trong `try` bị bỏ qua**, Python nhảy thẳng sang `except`.
+
+```py run
+astr = 'Bob'
+try:
+    print('Hello')
+    istr = int(astr)
+    print('There')
+except:
+    istr = -1
+print('Done', istr)
+```
+
+:::ex
+**Lần theo đoạn code trên từng bước.**
+
+1. Vào `try`, dòng `print('Hello')` chạy bình thường → in `Hello`.
+2. `int('Bob')` gây ValueError. Python **dừng khối try ngay tại đây**.
+3. `print('There')` bị bỏ qua, không in.
+4. Nhảy sang `except`: gán `istr = -1`.
+5. Ra khỏi try/except, chạy `print('Done', istr)` → in `Done -1`.
+
+**Output:** `Hello` rồi `Done -1`. Chữ `There` không bao giờ xuất hiện.
+:::
+
+### Mẫu dùng thực tế: ép kiểu an toàn từ input
+
+```py run in="forty-two"
+rawstr = input('Enter a number: ')
+try:
+    ival = int(rawstr)
+except:
+    ival = -1
+
+if ival > 0:
+    print('Nice work')
+else:
+    print('Not a number')
+```
+
+Khung trên giả lập người dùng gõ `forty-two`, nên in `Not a number`. Đổi thành `42` sẽ in `Nice work`.
+
+:::book
+Sách Python Crash Course bổ sung ba điều:
+
+1. **Ghi rõ loại lỗi muốn bắt**: `except ValueError:` hoặc `except ZeroDivisionError:`. Như vậy các lỗi khác (ví dụ gõ sai tên biến) vẫn hiện ra để bạn sửa, thay vì bị nuốt mất.
+2. **Khối `else`**: chạy khi khối `try` **không có lỗi**. Đặt vào đó code chỉ nên chạy khi `try` thành công.
+3. **`pass`**: muốn lỗi xảy ra mà không làm gì cả ("fail silently") thì viết `pass` trong `except`.
+
+```py run in="10|0"
+first = int(input('First number: '))
+second = int(input('Second number: '))
+try:
+    answer = first / second
+except ZeroDivisionError:
+    print("You can't divide by 0!")
+else:
+    print(answer)
+```
+:::
+
+:::ana
+`try/except` giống đi xe đạp có bánh phụ. Đạp bình thường thì bánh phụ không làm gì. Lỡ nghiêng sắp ngã (lỗi) thì bánh phụ đỡ lấy, bạn không bị té (chương trình không chết).
+
+**Khác ở chỗ:** bánh phụ đỡ bạn rồi bạn đạp tiếp từ chỗ đó, còn `except` thì **không quay lại** khối `try` nữa. Những dòng sau dòng lỗi trong `try` bị bỏ qua hẳn.
+:::
+
+:::err
+- Tưởng các dòng sau dòng lỗi trong `try` vẫn chạy. **Không**, Python nhảy thẳng sang `except`.
+- Tưởng `except` bắt được lỗi ở dòng **bên ngoài** (sau) khối `try`. Không, nó chỉ bắt lỗi trong khối `try`.
+- Bọc quá nhiều code trong `try` khiến khó biết dòng nào gây lỗi. Chỉ nên bọc đúng dòng nguy hiểm.
+- Quên dấu `:` sau `try` và `except`.
+:::
+
+:::key
+`try:` bọc dòng có thể lỗi, `except:` xử lý khi lỗi. Lỗi giữa chừng thì các dòng còn lại trong `try` bị bỏ qua. Mẫu chuẩn: `try: ival = int(s)` / `except: ival = -1`.
+:::
+
+@section cmp2 | So sánh các dạng rẽ nhánh
+
+| Dạng | Cú pháp | Số nhánh chạy | Dùng khi |
+|---|---|---|---|
+| One-way | `if` | 0 hoặc 1 | Chỉ làm thêm việc gì đó khi điều kiện đúng |
+| Two-way | `if / else` | **Luôn đúng 1** | Có hai lựa chọn loại trừ nhau |
+| Multi-way | `if / elif / ... / else` | Đúng 1 (hoặc 0 nếu không có else) | Nhiều trường hợp, chỉ một kết quả |
+| Nhiều `if` độc lập | `if ... if ... if` | Từ 0 đến tất cả | Nhiều điều có thể cùng đúng |
+| try / except | `try / except` | `except` chỉ chạy khi có lỗi | Code có thể gây exception |
+
+@section sum | Tóm tắt bài
+
+- Toán tử so sánh `< <= == >= > !=` trả về `True`/`False`. `=` là gán, `==` là so sánh.
+- `and`, `or`, `not`; `in`, `not in`. Python dừng sớm (short-circuit) khi đã biết kết quả.
+- Sau `:` phải thụt lề 4 dấu cách. Thụt lề quyết định khối lệnh.
+- `if/elif/else` chạy **nhánh đúng đầu tiên** rồi bỏ qua phần còn lại; coi chừng nhánh chết.
+- `try/except` bắt exception; lỗi giữa khối `try` thì phần còn lại của `try` bị bỏ qua. Có thể ghi rõ loại lỗi, thêm `else`, hoặc dùng `pass`.
+
+@check
+?? Trong `if/elif/elif/else`, tối đa bao nhiêu nhánh được chạy?
+=> Đúng **một** nhánh, là nhánh đầu tiên có điều kiện đúng. Nếu không có `else` và mọi điều kiện đều sai thì không nhánh nào chạy.
+?? Nếu `int()` lỗi trong khối `try`, dòng tiếp theo trong `try` có chạy không?
+=> Không. Python nhảy thẳng sang `except`.
+?? Đoạn `if x < 10: print('a')` / `elif x < 20: print('b')` / `elif x < 30: print('c')` in gì khi `x = 15`?
+=> In `b`. `15 < 10` sai, `15 < 20` đúng nên in `b` rồi dừng, không kiểm tra `x < 30` nữa.

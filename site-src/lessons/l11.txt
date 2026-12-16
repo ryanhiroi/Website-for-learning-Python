@@ -1,0 +1,379 @@
+@section big | Bài này nói về gì?
+
+Khi chương trình lớn dần, code và dữ liệu bị trộn vào nhau: biến này dùng ở đây, hàm kia sửa biến ở chỗ khác, rất khó theo dõi. **Object-Oriented Programming** (OOP, lập trình hướng đối tượng) giải quyết bằng cách **đóng gói** dữ liệu cùng với những hàm xử lý dữ liệu đó vào một "hòn đảo" tự chứa gọi là **object**. Chương trình OOP là nhiều object hợp tác với nhau.
+
+Slide có cảnh báo: bài này nặng về **định nghĩa và cơ chế** ("how it works") hơn là ứng dụng. Bạn cứ học kỹ thuật trước; tới bài 12, khi các object bắt đầu kết hợp và kế thừa nhau, mọi thứ sẽ rõ ràng hơn. Bốn định nghĩa **class, method, attribute, object** phải thuộc lòng.
+
+@section pre | Kiến thức cần có trước
+
+- Định nghĩa hàm với `def`, parameter, `return` ([bài 4](#l04-def)).
+- Dictionary: một "túi" dữ liệu có tên ([bài 9](#l09-vs)). Attribute của object có ý tưởng tương tự.
+- Gọi method bằng dấu chấm, như `s.upper()` hay `lst.append(x)` ([bài 6](#l06-methods)).
+
+@concept obj | **Object** là gì?
+
+[[Object|đối tượng]] (đối tượng) là một mẩu **code và data tự chứa** (self-contained). Ý tưởng cốt lõi là **chia để trị**: cắt bài toán lớn thành những phần nhỏ, mỗi phần là một object có ranh giới rõ ràng.
+
+Ranh giới giúp **che giấu chi tiết theo cả hai chiều**: object không cần quan tâm phần còn lại của chương trình, và phần còn lại của chương trình không cần biết "ruột" bên trong object.
+
+Thật ra bạn **đã dùng object từ lâu**: mỗi chuỗi, số, list, dictionary đều là object. Khi viết `'hello'.upper()`, bạn đang nhờ object chuỗi `'hello'` làm việc `upper` mà nó biết làm.
+
+```py run
+stuff = list()
+stuff.append('python')
+stuff.append('chuck')
+stuff.sort()
+print(stuff[0])
+print(type(stuff))
+print([m for m in dir(stuff) if not m.startswith('_')])
+```
+
+:::ana
+Object giống một cái máy pha cà phê: bên trong có nước, hạt cà phê (data) và các nút "pha espresso", "pha latte" (method). Bạn chỉ bấm nút, không cần biết máy đun nước bao nhiêu độ. Máy cũng không cần biết bạn là ai.
+
+**Khác ở chỗ:** từ một bản thiết kế máy (class), bạn có thể "sản xuất" bao nhiêu máy tuỳ thích chỉ bằng một dòng code, và mỗi máy có lượng nước, hạt riêng.
+:::
+
+:::key
+Object = code + data tự chứa, có ranh giới. String, list, dict... đều là object. Gọi việc object làm bằng dấu chấm: `obj.method()`.
+:::
+
+@concept defs | Bốn định nghĩa phải thuộc
+
+| Thuật ngữ | Định nghĩa | Hình dung |
+|---|---|---|
+| **Class** | Một **template** (khuôn mẫu, bản thiết kế) | Bản vẽ ngôi nhà |
+| **Method** (hay Message) | Một **khả năng** định nghĩa trong class: một **function nằm trong class** | "Mở cửa", "bật đèn" |
+| **Field / Attribute** | Một **mẩu dữ liệu** trong class: một **variable nằm trong class** | Màu sơn, số phòng |
+| **Object / Instance** | Một **thể hiện cụ thể** của class | Ngôi nhà số 12 thật sự được xây |
+
+Ví dụ kinh điển: class `Dog` mô tả đặc điểm chung của mọi con chó, như giống và màu lông (attributes), và hành vi như `bark()`, `sit()` (methods). Con chó Lassie cụ thể là một **instance** của `Dog`. Tập hợp các giá trị attribute của một object tại một thời điểm gọi là [[state|trạng thái]] (trạng thái) của nó.
+
+"Object" và "instance" thường dùng thay cho nhau; "method" và "message" cũng vậy.
+
+:::ana
+Class giống khuôn làm bánh trung thu; object là từng cái bánh làm ra từ khuôn. Mọi cái bánh có cùng hình dạng (cùng attribute và method), nhưng mỗi cái có nhân riêng (giá trị attribute riêng).
+
+**Khác ở chỗ:** bánh làm xong thì không đổi nhân được, còn attribute của object thì sửa được bất cứ lúc nào.
+:::
+
+:::key
+**Class** = template. **Method** = function trong class. **Attribute** = variable trong class. **Object/Instance** = một bản cụ thể tạo ra từ class. State = các giá trị attribute.
+:::
+
+@concept first | Class đầu tiên và từ khoá **self**
+
+```py run
+class PartyAnimal:
+    def __init__(self):
+        self.x = 0
+
+    def party(self):
+        self.x = self.x + 1
+        print("So far", self.x)
+
+an = PartyAnimal()
+an.party()
+an.party()
+an.party()
+```
+
+Đọc từng dòng:
+
+- `class PartyAnimal:` dùng từ khoá `class` để định nghĩa template. Mọi thứ thụt lề bên dưới thuộc về class.
+- `def __init__(self):` là method đặc biệt chạy khi object được tạo (phần sau sẽ nói kỹ). Nó đặt `self.x = 0`.
+- `def party(self):` là một method thường: tăng `x` lên 1 rồi in.
+- `an = PartyAnimal()` **tạo** (construct) một object mới từ class và cất vào biến `an`. Chú ý dấu `()`.
+- `an.party()` bảo object `an` chạy method `party`.
+
+### `self` là gì?
+
+[[self|tham chiếu tới chính object]] là tham số đầu tiên của mọi method, trỏ tới **chính object đang gọi method**. Khi bạn viết `an.party()`, Python thực chất gọi `PartyAnimal.party(an)`: object `an` được tự động truyền vào chỗ `self`.
+
+```py run
+class PartyAnimal:
+    def __init__(self):
+        self.x = 0
+    def party(self):
+        self.x = self.x + 1
+        print("So far", self.x)
+
+an = PartyAnimal()
+an.party()
+PartyAnimal.party(an)
+```
+
+Hai dòng cuối làm cùng một việc. Nhờ `self`, method biết phải tăng `x` của **object nào**.
+
+:::ex
+**Vì sao phải viết `self.x` chứ không chỉ `x`?**
+
+1. `self.x = 0` gắn biến `x` **vào object** (thành attribute). Nó sống cùng object, method khác đọc lại được.
+2. Nếu viết `x = 0` trong `__init__`, đó chỉ là biến cục bộ của hàm `__init__`, biến mất ngay khi hàm chạy xong ([bài 4](#l04-def)).
+3. Sau đó `party()` đọc `self.x` sẽ báo AttributeError, vì object chưa bao giờ có attribute `x`.
+:::
+
+:::err
+- Quên `self` ở tham số đầu của method → khi gọi `an.party()` báo **TypeError** (nhận 1 đối số nhưng hàm không có chỗ cho nó).
+- Quên `self.` khi gán → tạo biến cục bộ, không phải attribute.
+- Nhầm `PartyAnimal` (class) với `PartyAnimal()` (tạo object).
+:::
+
+:::key
+`an = PartyAnimal()` tạo object. `an.party()` = `PartyAnimal.party(an)`, nên `self` chính là `an`. Attribute luôn viết `self.ten`.
+:::
+
+@concept dir | **dir()** và **type()** trên object
+
+Hai hàm built-in giúp "soi" một object:
+
+```py run
+class PartyAnimal:
+    def __init__(self):
+        self.x = 0
+    def party(self):
+        self.x = self.x + 1
+
+an = PartyAnimal()
+print("Type", type(an))
+print("Dir ", [n for n in dir(an) if not n.startswith('_')])
+print("Type", type(an.x))
+print("Type", type(an.party))
+```
+
+- `type(an)` cho biết `an` thuộc class nào: `<class '__main__.PartyAnimal'>`.
+- `dir(an)` liệt kê mọi thứ object có. **Bỏ qua các tên có gạch dưới** (Python dùng nội bộ); phần còn lại, `party` và `x`, là những thứ bạn định nghĩa.
+- `an.x` là `int` (attribute), `an.party` là `method`.
+
+:::key
+`type(obj)` → class của object. `dir(obj)` → các attribute và method (bỏ qua tên có `_`).
+:::
+
+@concept life | **Object lifecycle**: constructor và destructor
+
+Mỗi object được **tạo, dùng, rồi huỷ**. Có hai method đặc biệt gắn với hai thời điểm đó:
+
+- [[Constructor|hàm khởi tạo]] `__init__()`: chạy **lúc object được tạo**. Mục đích chính là đặt giá trị khởi đầu cho các attribute. **Dùng rất nhiều.**
+- [[Destructor|hàm huỷ]] `__del__()`: chạy **lúc object bị huỷ**. **Hiếm khi dùng.**
+
+Cả hai đều **tuỳ chọn**: không viết cũng được.
+
+```py run
+class PartyAnimal:
+    def __init__(self):
+        self.x = 0
+        print('I am constructed')
+
+    def party(self):
+        self.x = self.x + 1
+        print('So far', self.x)
+
+    def __del__(self):
+        print('I am destructed', self.x)
+
+an = PartyAnimal()
+an.party()
+an.party()
+an = 42
+print('an contains', an)
+```
+
+:::ex
+**Vì sao "I am destructed 2" được in ngay trước "an contains 42"?**
+
+1. `an = PartyAnimal()` tạo object, `__init__` in "I am constructed".
+2. Hai lần `party()` tăng `x` lên 2.
+3. `an = 42` cho biến `an` trỏ sang số 42. Object PartyAnimal cũ không còn biến nào trỏ tới nữa, nên Python **huỷ** nó, và `__del__` chạy, in "I am destructed 2".
+4. Cuối cùng in "an contains 42".
+:::
+
+:::err
+- Viết sai tên: `def __init(self)__:` hoặc `def _init_(self):`. Đúng là **hai gạch dưới mỗi bên**: `__init__`. (Slide py4e có lỗi đánh máy này ở vài trang.) Viết sai thì Python coi nó là method thường và không tự chạy khi tạo object.
+:::
+
+:::key
+`__init__` chạy khi tạo object (rất hay dùng, để khởi tạo attribute). `__del__` chạy khi object bị huỷ (hiếm dùng). Cả hai tuỳ chọn.
+:::
+
+@concept multi | Nhiều **instance** và constructor có tham số
+
+Class là template; **mỗi object có bản sao riêng** của các attribute. Constructor có thể nhận thêm tham số để mỗi object được khởi tạo khác nhau:
+
+```py run
+class PartyAnimal:
+    def __init__(self, z):
+        self.x = 0
+        self.name = z
+        print(self.name, "constructed")
+
+    def party(self):
+        self.x = self.x + 1
+        print(self.name, "party count", self.x)
+
+s = PartyAnimal("Sally")
+s.party()
+j = PartyAnimal("Jim")
+j.party()
+s.party()
+```
+
+`PartyAnimal("Sally")` truyền `"Sally"` vào tham số `z` (còn `self` thì Python tự lo). `s.x` và `j.x` là **hai biến độc lập**: Sally đếm tới 2 trong khi Jim mới 1.
+
+:::book
+Sách Python Crash Course bổ sung hai kỹ thuật với class `Car`:
+
+1. **Giá trị mặc định cho attribute**: đặt trong `__init__` mà không cần tham số, ví dụ `self.odometer_reading = 0`.
+2. **Ba cách sửa attribute**: (a) gán trực tiếp qua object `my_car.odometer_reading = 23`; (b) viết method đặt giá trị `update_odometer(mileage)`; (c) viết method cộng thêm `increment_odometer(miles)`. Cách (b), (c) cho phép kiểm tra hợp lệ, ví dụ không cho tua ngược đồng hồ.
+:::
+
+```py run
+class Car:
+    def __init__(self, make, model, year):
+        self.make = make
+        self.model = model
+        self.year = year
+        self.odometer_reading = 0
+
+    def get_descriptive_name(self):
+        return f"{self.year} {self.make} {self.model}".title()
+
+    def update_odometer(self, mileage):
+        if mileage >= self.odometer_reading:
+            self.odometer_reading = mileage
+        else:
+            print("You can't roll back an odometer!")
+
+    def increment_odometer(self, miles):
+        self.odometer_reading += miles
+
+my_car = Car('audi', 'a4', 2024)
+print(my_car.get_descriptive_name())
+my_car.odometer_reading = 23
+my_car.update_odometer(10)
+my_car.increment_odometer(100)
+print(my_car.odometer_reading)
+```
+
+:::ana
+Mỗi instance giống một học sinh cầm **sổ liên lạc riêng** in từ cùng một mẫu (class). Mẫu giống nhau, nhưng điểm ghi trong sổ của Sally không ảnh hưởng gì tới sổ của Jim.
+:::
+
+:::key
+Mỗi object có attribute riêng. `PartyAnimal("Sally")` truyền đối số vào `__init__` (sau `self`). Attribute có giá trị mặc định thì gán thẳng trong `__init__`.
+:::
+
+@concept inherit | **Inheritance**: kế thừa
+
+[[Inheritance|kế thừa]] (kế thừa) cho phép tạo class mới bằng cách **tái sử dụng** một class có sẵn: thừa hưởng toàn bộ khả năng của nó, rồi thêm phần riêng. Đây là một dạng "store and reuse": **viết một lần, dùng nhiều lần**.
+
+- Class cũ gọi là **parent** (cha, superclass).
+- Class mới gọi là **child** (con), hay [[subclass|lớp con]]: một phiên bản **chuyên biệt hơn** của parent, có mọi thứ parent có và có thêm của riêng nó.
+
+Cú pháp: tên class cha đặt trong ngoặc, `class FootballFan(PartyAnimal):`.
+
+```py run
+class PartyAnimal:
+    def __init__(self, nam):
+        self.x = 0
+        self.name = nam
+        print(self.name, "constructed")
+
+    def party(self):
+        self.x = self.x + 1
+        print(self.name, "party count", self.x)
+
+class FootballFan(PartyAnimal):
+    def __init__(self, nam):
+        super().__init__(nam)
+        self.points = 0
+
+    def touchdown(self):
+        self.points = self.points + 7
+        self.party()
+        print(self.name, "points", self.points)
+
+s = PartyAnimal("Sally")
+s.party()
+j = FootballFan("Jim")
+j.party()
+j.touchdown()
+```
+
+:::ex
+**`j` có những attribute nào? Vì sao?**
+
+1. `FootballFan("Jim")` chạy `__init__` của FootballFan.
+2. Dòng đầu `super().__init__(nam)` gọi constructor của **parent** PartyAnimal, nên `j` có `x = 0` và `name = 'Jim'`.
+3. Dòng tiếp `self.points = 0` thêm attribute riêng. Vậy `j` có `x`, `name` **và** `points`; còn `s` chỉ có `x` và `name`.
+4. `j.party()` dùng được dù FootballFan không tự định nghĩa `party`, vì nó **kế thừa** từ parent. `j.touchdown()` là method riêng; `s.touchdown()` sẽ báo AttributeError.
+:::
+
+[[super()|gọi tới lớp cha]] trả về "phần cha" của object hiện tại, để bạn gọi method của parent. Nếu subclass có `__init__` riêng mà **quên** `super().__init__(...)`, các attribute của parent sẽ không được tạo.
+
+:::book
+Sách Python Crash Course có ví dụ tương tự: `class ElectricCar(Car):` gọi `super().__init__(make, model, year)` rồi thêm `self.battery_size = 40` và method riêng `describe_battery()`. Mọi method của `Car` như `get_descriptive_name()` vẫn dùng được cho xe điện. Phần **override** (ghi đè method của cha) và cách dùng một object khác làm attribute (`self.battery = Battery()`) sẽ học ở [bài 12](#l12).
+:::
+
+:::ana
+Kế thừa giống công thức nấu ăn: "Phở bò tái" lấy toàn bộ công thức "Phở bò" (nước dùng, bánh phở) rồi thêm bước "trụng thịt tái". Bạn không phải viết lại cách nấu nước dùng.
+:::
+
+:::err
+- Quên `super().__init__(...)` trong subclass → AttributeError khi truy cập attribute của parent (ví dụ `self.x`).
+- Viết `class FootballFan(PartyAnimal()):` (có `()`) → sai; trong ngoặc là **tên class cha**, không phải object.
+:::
+
+:::key
+`class Con(Cha):`. Con có mọi attribute và method của Cha, thêm của riêng. Trong `__init__` của con gọi `super().__init__(...)` để khởi tạo phần của cha.
+:::
+
+@concept style | Import class và quy ước đặt tên
+
+:::book
+Từ sách Python Crash Course:
+
+- **Đặt tên class** theo kiểu [[CamelCase|viết hoa chữ cái đầu mỗi từ]]: `PartyAnimal`, `ElectricCar`, không dùng dấu gạch dưới. Tên instance và module thì viết thường có gạch dưới: `my_car`, `car.py`.
+- **Import class** từ module (file) khác giống import hàm ([bài 4](#l04-module)): `from car import Car`, `from car import Car, ElectricCar`, `import car` rồi dùng `car.Car(...)`, hoặc đặt bí danh `from electric_car import ElectricCar as EC`.
+- Thư viện chuẩn có sẵn nhiều module chứa class và hàm, ví dụ `random`: `from random import randint, choice`.
+:::
+
+```py run
+from random import choice, randint
+players = ['charles', 'martina', 'michael']
+print(randint(1, 6) in range(1, 7))
+print(choice(players) in players)
+```
+
+:::key
+Tên class viết CamelCase; instance và module viết thường có gạch dưới. `from module import TenClass`.
+:::
+
+@section cmp | Bảng tổng kết định nghĩa
+
+| Thuật ngữ | Nghĩa |
+|---|---|
+| Class | Template |
+| Attribute | Variable bên trong class |
+| Method | Function bên trong class |
+| Object / Instance | Một bản cụ thể tạo ra từ class |
+| Constructor | Code chạy khi object được tạo (`__init__`) |
+| Destructor | Code chạy khi object bị huỷ (`__del__`) |
+| Inheritance | Mở rộng một class có sẵn để tạo class mới |
+| `self` | Object đang gọi method |
+
+@section sum | Tóm tắt bài
+
+- Object = code + data tự chứa. Mọi giá trị trong Python đều là object.
+- Class = template; object/instance = bản cụ thể; method = function trong class; attribute = variable trong class.
+- `an.party()` thực chất là `PartyAnimal.party(an)`: `self` là object đang gọi.
+- `__init__` (constructor) khởi tạo attribute; `__del__` (destructor) hiếm dùng.
+- Mỗi object có attribute riêng.
+- Inheritance: `class Con(Cha):` + `super().__init__(...)`.
+
+@check
+?? Class và object khác nhau thế nào?
+=> Class là **template** (bản thiết kế); object là một **instance cụ thể** được tạo ra từ template đó khi chương trình chạy.
+?? Trong `an.party()`, Python thực sự gọi hàm nào?
+=> `PartyAnimal.party(an)`: object `an` được truyền vào tham số `self`.
+?? `super().__init__(nam)` trong subclass làm gì?
+=> Gọi constructor của class cha để khởi tạo các attribute được kế thừa (như `x`, `name`).

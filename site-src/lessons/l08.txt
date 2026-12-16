@@ -1,0 +1,508 @@
+@section big | Bài này nói về gì?
+
+Tới giờ, mỗi biến chỉ chứa **một** giá trị. Gán giá trị mới thì giá trị cũ mất. Nhưng nếu bạn cần lưu điểm của 40 sinh viên thì sao? Tạo 40 biến `diem1`, `diem2`... thì quá cực.
+
+**List** là "cái hộp nhiều ngăn": một biến chứa được nhiều giá trị, xếp theo thứ tự, lấy ra bằng vị trí. Khác với chuỗi ở bài 6, list **sửa được** tại chỗ (mutable). Bài này dạy cách tạo, sửa, thêm, xoá, sắp xếp list, và mẫu **double split** để tách dữ liệu từ một dòng văn bản, mẫu cực kỳ hay ra thi.
+
+@section pre | Kiến thức cần có trước
+
+- Vòng `for`, `range()` và loop idioms ([bài 5](#l05-idioms)).
+- Chuỗi: chỉ số từ 0, slicing, immutable, method ([bài 6](#l06)). List dùng **cùng** cú pháp chỉ số và slicing.
+
+@concept coll | **Collection** và **list constants**
+
+Vài thuật ngữ nền của slide:
+
+- [[Algorithm|thuật toán]] (thuật toán): tập các bước/quy tắc để giải một bài toán.
+- [[Data structure|cấu trúc dữ liệu]] (cấu trúc dữ liệu): cách tổ chức dữ liệu trong máy tính.
+- [[Collection|tập hợp nhiều giá trị]] (tập hợp): một biến chứa **nhiều** giá trị cùng lúc. List là collection đầu tiên bạn học; dictionary (bài 9) và tuple (bài 10) cũng là collection.
+
+[[List|danh sách]] được viết trong **ngoặc vuông**, các phần tử ([[element|phần tử]]) cách nhau bằng dấu phẩy:
+
+```py run
+print([1, 24, 76])
+print(['red', 'yellow', 'blue'])
+print(['red', 24, 98.6])
+print([1, [5, 6], 7])
+print([])
+```
+
+- Một list có thể **trộn nhiều kiểu**: chuỗi, số nguyên, số thực.
+- List có thể **chứa list khác** (list lồng nhau).
+- `[]` là **list rỗng**. Cũng có thể tạo list rỗng bằng `list()`.
+
+:::ana
+List giống cái hộp đựng thuốc chia ngăn theo các ngày trong tuần: một hộp (một biến), nhiều ngăn, mỗi ngăn có số thứ tự và chứa một thứ.
+
+**Khác ở chỗ:** hộp thuốc có đúng 7 ngăn, còn list thì thêm, bớt ngăn thoải mái, và mỗi ngăn chứa được bất cứ thứ gì, kể cả một hộp khác.
+:::
+
+:::key
+List = collection có thứ tự, viết trong `[ ]`, phần tử cách nhau bằng dấu phẩy, trộn kiểu được, lồng nhau được. `[]` hoặc `list()` là list rỗng.
+:::
+
+@concept mut | **Indexing** và **mutability**: list sửa được
+
+Lấy phần tử bằng chỉ số trong ngoặc vuông, giống hệt chuỗi: bắt đầu từ **0**, chỉ số âm đếm từ cuối.
+
+```py run
+friends = ['Joseph', 'Glenn', 'Sally']
+print(friends[1])
+print(friends[-1])
+```
+
+### List là mutable
+
+Đây là khác biệt lớn nhất so với chuỗi. List là [[mutable|thay đổi được]] (khả biến): bạn có thể **gán đè một phần tử** ngay tại chỗ.
+
+```py run
+lotto = [2, 14, 26, 41, 63]
+print(lotto)
+lotto[2] = 28
+print(lotto)
+
+fruit = 'Banana'
+fruit[0] = 'b'
+```
+
+| | String | List |
+|---|---|---|
+| Sửa một phần tử `x[0] = ...` | **Không** (immutable) → TypeError | **Có** (mutable) |
+| Method trả về | Chuỗi **mới** | Thường sửa **chính list** và trả `None` |
+
+Chỉ số vượt giới hạn vẫn báo **IndexError**, giống chuỗi.
+
+:::ana
+Chuỗi giống chữ khắc trên đá, list giống danh sách viết bằng bút chì trên giấy: muốn đổi món thứ ba thì tẩy đi và viết lại ngay tại chỗ, không cần chép lại cả tờ.
+:::
+
+:::err
+- Tưởng list cũng immutable như string. List **sửa được**.
+- Dùng `friends[3]` với list 3 phần tử → IndexError.
+:::
+
+:::key
+List **mutable**: `lst[i] = gia_tri_moi` sửa tại chỗ. Chỉ số từ 0, `lst[-1]` là cuối, vượt giới hạn → IndexError.
+:::
+
+@concept loop | Duyệt list: **for**, **len()** và **range()**
+
+```py run
+friends = ['Joseph', 'Glenn', 'Sally']
+for friend in friends:
+    print('Happy New Year:', friend)
+print('Done!')
+```
+
+`len()` trả về số phần tử. `range(n)` tạo dãy `0, 1, ..., n - 1`, đúng bằng các chỉ số hợp lệ của một list có `n` phần tử. Vì vậy có hai cách duyệt tương đương:
+
+```py run
+friends = ['Joseph', 'Glenn', 'Sally']
+print(len(friends), list(range(len(friends))))
+for i in range(len(friends)):
+    friend = friends[i]
+    print(i, 'Happy New Year:', friend)
+```
+
+Cách thứ nhất (`for friend in friends`) gọn hơn, nên dùng khi chỉ cần phần tử. Cách thứ hai (`for i in range(len(...))`) dùng khi cần cả **chỉ số**, ví dụ để sửa phần tử: `friends[i] = friends[i].upper()`.
+
+:::err
+- Quên `range(4)` là `0, 1, 2, 3`, **không có** 4.
+- Viết `for i in friends:` rồi dùng `friends[i]`: ở đây `i` là chuỗi tên, không phải chỉ số → TypeError.
+:::
+
+:::key
+`for x in lst:` khi cần phần tử. `for i in range(len(lst)):` khi cần chỉ số. `len([1, 2, 'joe', 99])` = 4.
+:::
+
+@concept slice | Nối list và **slicing**
+
+```py run
+a = [1, 2, 3]
+b = [4, 5, 6]
+c = a + b
+print(c)
+print(a)
+
+t = [9, 41, 12, 3, 74, 15]
+print(t[1:3])
+print(t[:4])
+print(t[3:])
+print(t[:])
+```
+
+- `a + b` tạo **list mới** ghép hai list; `a` và `b` không đổi.
+- Slicing giống chuỗi: `t[1:3]` lấy chỉ số 1 và 2, "đến nhưng không bao gồm" 3.
+
+:::key
+`a + b` tạo list mới. `t[a:b]` lấy a đến b - 1, như chuỗi.
+:::
+
+@concept copy | Sao chép list: **alias** và **copy**
+
+:::book
+Sách Python Crash Course chỉ ra một cái bẫy rất hay gặp. Viết `b = a` **không** tạo bản sao. Nó chỉ dán thêm một cái nhãn `b` lên **cùng một list**. Hai tên cùng trỏ vào một list như vậy gọi là [[alias|bí danh, hai tên cùng một đối tượng]] (bí danh). Sửa qua tên này thì nhìn qua tên kia cũng thấy thay đổi.
+
+Muốn có bản sao độc lập, dùng slice cả list: `b = a[:]`.
+:::
+
+```py run
+my_foods = ['pizza', 'falafel', 'carrot cake']
+friend_foods = my_foods
+copy_foods = my_foods[:]
+my_foods.append('cannoli')
+print(my_foods)
+print(friend_foods)
+print(copy_foods)
+```
+
+:::ex
+**Vì sao `friend_foods` cũng có `'cannoli'`?**
+
+1. `friend_foods = my_foods` không chép gì cả; hai tên cùng dán lên **một** list trong bộ nhớ.
+2. `copy_foods = my_foods[:]` tạo ra một list **mới** có cùng các phần tử.
+3. `my_foods.append('cannoli')` sửa list mà `my_foods` và `friend_foods` cùng dán lên.
+4. Vì vậy cả hai in ra có `'cannoli'`, còn `copy_foods` thì không.
+
+Đây cũng là lý do một hàm sửa được list bạn truyền vào ([bài 4](#l04-lists)).
+:::
+
+:::ana
+`b = a` giống đưa cho bạn mình **chìa khoá thứ hai** của cùng một căn phòng: ai vào sắp xếp lại đồ thì người kia cũng thấy. `b = a[:]` giống xây một căn phòng y hệt bên cạnh: mỗi người một phòng riêng.
+:::
+
+:::key
+`b = a` → hai tên **cùng một list**. `b = a[:]` hoặc `b = list(a)` → bản sao độc lập.
+:::
+
+@concept methods | **List methods**: thêm, xoá, tìm
+
+`dir([])` cho thấy các method của list: `append`, `count`, `extend`, `index`, `insert`, `pop`, `remove`, `reverse`, `sort`. Khác với chuỗi, phần lớn method của list **sửa chính list đó**.
+
+### Thêm phần tử
+
+```py run
+stuff = list()
+stuff.append('book')
+stuff.append(99)
+print(stuff)
+stuff.append('cookie')
+print(stuff)
+stuff.insert(0, 'pen')
+print(stuff)
+stuff.extend([1, 2])
+print(stuff)
+```
+
+- `append(x)`: thêm **một** phần tử vào **cuối**.
+- `insert(i, x)`: chèn `x` vào vị trí `i`, các phần tử sau dịch sang phải.
+- `extend(list_khac)`: thêm **từng phần tử** của list khác vào cuối.
+
+:::book
+Sách Python Crash Course dạy thêm bốn cách **xoá** phần tử:
+
+| Cách | Xoá theo | Trả về phần tử bị xoá? | Ví dụ |
+|---|---|---|---|
+| `del lst[i]` | Vị trí | Không | `del motorcycles[0]` |
+| `lst.pop()` | Phần tử **cuối** | **Có** | `last = motorcycles.pop()` |
+| `lst.pop(i)` | Vị trí `i` | **Có** | `first = motorcycles.pop(0)` |
+| `lst.remove(x)` | **Giá trị** | Không | `motorcycles.remove('ducati')` |
+
+Lưu ý: `remove()` chỉ xoá **lần xuất hiện đầu tiên** của giá trị. Muốn xoá hết thì dùng vòng `while x in lst: lst.remove(x)` ([bài 5](#l05-idioms)).
+:::
+
+```py run
+motorcycles = ['honda', 'yamaha', 'suzuki', 'ducati']
+del motorcycles[0]
+print(motorcycles)
+last = motorcycles.pop()
+print(last, motorcycles)
+first = motorcycles.pop(0)
+print(first, motorcycles)
+motorcycles.remove('suzuki')
+print(motorcycles)
+print([5, 3, 5].count(5), ['a', 'b', 'c'].index('b'))
+```
+
+:::ex
+**`t = [9, 41, 12]` rồi `t.append([1, 2])`. `len(t)` là bao nhiêu?**
+
+1. `append` thêm **một** phần tử, bất kể phần tử đó là gì.
+2. Ở đây phần tử được thêm là cả cái list `[1, 2]`.
+3. `t` thành `[9, 41, 12, [1, 2]]`, có **4** phần tử.
+
+Nếu dùng `t.extend([1, 2])` thì `t` thành `[9, 41, 12, 1, 2]`, có 5 phần tử.
+:::
+
+:::err
+- Nhầm `append()` (thêm 1 phần tử) với `extend()` hoặc `+` (ghép nhiều phần tử).
+- Viết `stuff = stuff.append(x)`: `append` trả `None`, nên `stuff` thành `None`.
+- `remove(x)` khi `x` không có trong list → ValueError.
+:::
+
+:::key
+`append(x)` thêm 1 vào cuối; `insert(i, x)` chèn; `extend(lst)` ghép. Xoá: `del lst[i]`, `pop()` (trả về phần tử), `remove(x)` (theo giá trị, lần đầu). Không gán `lst = lst.append(x)`.
+:::
+
+@concept in | Kiểm tra phần tử: **in** và **not in**
+
+```py run
+some = [1, 9, 21, 10, 16]
+print(9 in some)
+print(15 in some)
+print(20 not in some)
+```
+
+`in` và `not in` trả về `True`/`False` và **không làm thay đổi** list. Chúng rất hay dùng trong `if`: `if user not in banned_users:` ([bài 3](#l03-logic)).
+
+:::key
+`x in lst` / `x not in lst` → True/False, không sửa list.
+:::
+
+@concept sort | Sắp xếp: **sort()**, **sorted()** và **reverse()**
+
+`sort()` là method sắp xếp **chính list đó** theo thứ tự tăng dần (chữ thì theo bảng chữ cái), và **trả về `None`**.
+
+```py run
+friends = ['Joseph', 'Glenn', 'Sally']
+friends.sort()
+print(friends)
+print(friends[1])
+x = friends.sort()
+print(x)
+```
+
+Đây là điểm khác chuỗi rất hay bị bẫy: `friends.sort()` nghĩa là "**hãy tự sắp xếp**". Nó sửa list gốc và không trả list mới, nên `x = friends.sort()` cho `x = None`.
+
+:::book
+Sách Python Crash Course phân biệt hai cách sắp xếp:
+
+- `lst.sort()`: sắp xếp **vĩnh viễn** (sửa list gốc). `lst.sort(reverse=True)` để sắp giảm dần.
+- `sorted(lst)`: **hàm** built-in, trả về **list mới** đã sắp xếp, list gốc **giữ nguyên** thứ tự. Cũng nhận `reverse=True`.
+- `lst.reverse()`: **đảo ngược** thứ tự hiện tại (không sắp xếp), sửa list gốc.
+:::
+
+```py run
+cars = ['bmw', 'audi', 'toyota', 'subaru']
+print(sorted(cars))
+print(cars)
+cars.sort(reverse=True)
+print(cars)
+cars.reverse()
+print(cars)
+```
+
+:::ana
+`sort()` giống bạn tự xếp lại kệ sách của mình: kệ đã đổi thứ tự luôn. `sorted()` giống chụp ảnh kệ sách rồi dùng phần mềm xếp lại **trong bức ảnh**: bạn có một bản đã sắp xếp, nhưng kệ thật vẫn y nguyên.
+:::
+
+:::err
+- `x = lst.sort()` → `x` là **None**.
+- Gọi `sorted` như method `lst.sorted()` → AttributeError. `sorted` là **hàm**: `sorted(lst)`.
+- Sắp xếp list trộn số và chuỗi → TypeError (không so sánh được số với chuỗi).
+:::
+
+:::key
+`lst.sort()` sửa tại chỗ, trả **None**. `sorted(lst)` trả **list mới**, list gốc không đổi. Cả hai nhận `reverse=True`.
+:::
+
+@concept builtin | Hàm built-in với list: **len, max, min, sum**
+
+```py run
+nums = [3, 41, 12, 9, 74, 15]
+print(len(nums))
+print(max(nums))
+print(min(nums))
+print(sum(nums))
+print(sum(nums) / len(nums))
+```
+
+Nhờ các hàm này, nhiều loop idioms ở bài 5 chỉ còn một dòng. So sánh hai cách tính trung bình các số người dùng nhập:
+
+```py run in="3|9|5|done"
+total = 0
+count = 0
+while True:
+    inp = input('Enter a number: ')
+    if inp == 'done':
+        break
+    value = float(inp)
+    total = total + value
+    count = count + 1
+average = total / count
+print('Average:', average)
+```
+
+```py run in="3|9|5|done"
+numlist = list()
+while True:
+    inp = input('Enter a number: ')
+    if inp == 'done':
+        break
+    value = float(inp)
+    numlist.append(value)
+average = sum(numlist) / len(numlist)
+print('Average:', average)
+```
+
+Cách thứ hai cất **mọi** số vào list rồi mới tính. Tốn bộ nhớ hơn một chút, nhưng code ngắn và còn giữ được dữ liệu để làm việc khác (tìm max, sắp xếp...).
+
+:::key
+`len max min sum` dùng trực tiếp trên list số. Trung bình = `sum(lst) / len(lst)`; list rỗng thì chia cho 0 → ZeroDivisionError.
+:::
+
+@concept comp | **List comprehension**: tạo list trong một dòng
+
+:::book
+Sách Python Crash Course giới thiệu [[list comprehension|cú pháp tạo list rút gọn]] (tạo list rút gọn): gộp vòng `for` và lệnh `append` thành một dòng.
+
+Cú pháp: `[bieu_thuc for bien in day]`, có thể thêm điều kiện lọc ở cuối: `[bieu_thuc for bien in day if dieu_kien]`.
+:::
+
+```py run
+squares = []
+for value in range(1, 11):
+    squares.append(value ** 2)
+print(squares)
+
+squares = [value ** 2 for value in range(1, 11)]
+print(squares)
+
+evens = [n for n in [9, 41, 12, 3, 74, 15] if n % 2 == 0]
+print(evens)
+```
+
+Hai cách đầu cho cùng kết quả. Slide bài 10 cũng dùng list comprehension để sắp xếp dictionary: `sorted([(v, k) for k, v in c.items()])`, nên bạn cần đọc hiểu được cú pháp này.
+
+:::key
+`[bieu_thuc for x in day if dieu_kien]` = vòng `for` + `if` + `append` trong một dòng.
+:::
+
+@concept split | **split()**: chuỗi và list là bạn thân
+
+Method `split()` của chuỗi cắt chuỗi thành **list các từ**.
+
+```py run
+abc = 'With three words'
+stuff = abc.split()
+print(stuff)
+print(len(stuff))
+print(stuff[0])
+for w in stuff:
+    print(w)
+```
+
+### Có và không có delimiter
+
+- **Không** truyền gì: tách theo khoảng trắng, và **nhiều khoảng trắng liên tiếp được coi như một**.
+- **Có** truyền [[delimiter|ký tự phân cách]] (ký tự phân cách): tách đúng tại ký tự đó.
+
+```py run
+print('A lot               of spaces'.split())
+line = 'first;second;third'
+print(line.split())
+print(line.split(';'))
+print(len(line.split()))
+```
+
+`'first;second;third'.split()` cho list **một** phần tử, vì không có khoảng trắng nào để tách.
+
+### join(): ngược lại với split
+
+`'phan_cach'.join(lst)` ghép list các chuỗi thành một chuỗi:
+
+```py run
+t = ['pining', 'for', 'the', 'fjords']
+print(' '.join(t))
+print('-'.join(t))
+```
+
+:::err
+- Nhầm `'a;b'.split()` (một phần tử) với `'a;b'.split(';')` (hai phần tử).
+- Quên kết quả của `split()` là list chuỗi: muốn tính toán phải `int()` từng phần tử.
+:::
+
+:::key
+`s.split()` tách theo khoảng trắng (gộp nhiều khoảng trắng). `s.split(';')` tách theo `;`. `' '.join(lst)` ghép ngược lại.
+:::
+
+@concept double | **The Double Split Pattern**: mẫu phải nhớ
+
+Ý tưởng: **cắt một lần, lấy một mảnh, rồi cắt mảnh đó thêm lần nữa**. Đây là cách thứ hai để lấy tên miền từ dòng email (cách thứ nhất là find + slice ở [bài 6](#l06-parse)).
+
+```py run
+line = 'From stephen.marquard@uct.ac.za Sat Jan  5 09:14:16 2008'
+words = line.split()
+print(words)
+email = words[1]
+pieces = email.split('@')
+print(pieces)
+print(pieces[1])
+```
+
+:::ex
+**Đi từng bước.**
+
+1. `line.split()` tách theo khoảng trắng: `['From', 'stephen.marquard@uct.ac.za', 'Sat', 'Jan', '5', '09:14:16', '2008']`.
+2. Email là phần tử thứ hai: `words[1]`. (`words[2]` là thứ trong tuần `'Sat'`.)
+3. Tách email tại `@`: `email.split('@')` = `['stephen.marquard', 'uct.ac.za']`.
+4. Tên miền là phần tử thứ hai: `pieces[1]` = `'uct.ac.za'`.
+:::
+
+### Dùng với file
+
+Kết hợp với cách đọc file ([bài 13](#l13)) để in thứ trong tuần của mọi email:
+
+```py run
+fhand = open('mbox-short.txt')
+for line in fhand:
+    line = line.rstrip()
+    if not line.startswith('From '):
+        continue
+    words = line.split()
+    print(words[2])
+```
+
+Chú ý dùng `'From '` (có **dấu cách**) để lấy dòng đầu mỗi email, không lấy dòng header `From:`. Câu điều kiện `if not ...: continue` bỏ qua mọi dòng khác.
+
+:::ana
+Double split giống bóc một quả cam: lần cắt đầu tách quả cam thành từng múi (các từ), bạn chọn một múi (email), rồi tách múi đó ra để lấy phần thịt bên trong (tên miền).
+:::
+
+:::err
+- Nhầm chỉ số: `words[1]` là email, `words[2]` là thứ, `words[0]` là chữ `From`.
+- Dùng `startswith('From:')` thay vì `startswith('From ')`: dòng `From:` chỉ có 2 từ nên `words[2]` báo IndexError.
+:::
+
+:::key
+Double split: `words = line.split()` → `email = words[1]` → `email.split('@')[1]`. Lọc dòng bằng `if not line.startswith('From '): continue`.
+:::
+
+@section cmp | So sánh string và list
+
+| | String | List |
+|---|---|---|
+| Ngoặc | `' '` hoặc `" "` | `[ ]` |
+| Phần tử | Ký tự | Giá trị bất kỳ |
+| Mutable? | **Không** | **Có** |
+| Method sửa đối tượng? | Không, trả chuỗi mới | Có, thường trả `None` |
+| Chỉ số, slicing, `len`, `in`, `for` | Có | Có |
+| Chuyển đổi | `s.split()` → list | `' '.join(lst)` → string |
+
+@section sum | Tóm tắt bài
+
+- List: collection có thứ tự trong `[ ]`, trộn kiểu, lồng nhau; chỉ số từ 0.
+- List **mutable**: `lst[i] = x` sửa tại chỗ. `b = a` là alias, `b = a[:]` là bản sao.
+- Method: `append insert extend pop remove`, `del`, `count index`. Không gán `lst = lst.append(x)`.
+- `sort()` sửa tại chỗ, trả None; `sorted()` trả list mới. `reverse=True` để giảm dần.
+- `len max min sum`; list comprehension `[x*2 for x in lst if ...]`.
+- `split()` tách chuỗi thành list (gộp khoảng trắng); `split(';')` tách theo ký tự; `join` ghép lại.
+- Double split: tách dòng, lấy `words[1]`, tách tiếp tại `@`.
+
+@check
+?? `friends.sort()` trả về gì?
+=> `None`. Nó sắp xếp chính list `friends`.
+?? `'a b  c'.split()` cho list mấy phần tử? `[1, 2, 3] + [4, 5]` ra gì?
+=> 3 phần tử `['a', 'b', 'c']`, vì nhiều khoảng trắng được tính là một. `[1, 2, 3] + [4, 5]` = `[1, 2, 3, 4, 5]`.
+?? `t = [9, 41, 12]; t.append([1, 2]); print(len(t))` in ra mấy?
+=> `4`, vì `append` thêm **một** phần tử là cả list `[1, 2]`.

@@ -1,0 +1,397 @@
+@section big | Bài này nói về gì?
+
+List cất dữ liệu theo **vị trí**: phần tử số 0, số 1, số 2... Nhưng nhiều khi bạn không quan tâm vị trí, bạn muốn tra theo **tên**: "điểm của bạn Lan là bao nhiêu?", "chữ `the` xuất hiện mấy lần?". Với list, bạn phải nhớ Lan đứng thứ mấy; rất bất tiện.
+
+**Dictionary** giải quyết đúng việc đó: mỗi giá trị được dán một cái **nhãn** (key), và bạn tra bằng nhãn. Đây là cấu trúc dữ liệu mạnh nhất của Python. Ứng dụng kinh điển của bài, và cũng là dạng code hay ra thi nhất, là **đếm tần suất** bằng một dòng `counts[w] = counts.get(w, 0) + 1`.
+
+@section pre | Kiến thức cần có trước
+
+- List, `append`, `split()`, vòng `for` ([bài 8](#l08)).
+- Loop idioms đếm và tìm lớn nhất với `None` ([bài 5](#l05-smallest)).
+- Toán tử `in` ([bài 8](#l08-in)).
+
+@concept vs | **Dictionary** khác **list** thế nào?
+
+[[Dictionary|từ điển, kiểu ánh xạ key → value]] (từ điển) là collection gồm các cặp **key → value** ([[key-value pair|cặp khoá – giá trị]], cặp khoá – giá trị). [[Key|khoá]] (khoá) là cái nhãn để tra; [[value|giá trị]] (giá trị) là thứ được cất.
+
+So sánh cùng một việc làm bằng list và bằng dictionary:
+
+```py run
+cards = list()
+cards.append(12)
+cards.append(3)
+cards.append(75)
+print(cards)
+cards[1] = cards[1] + 2
+print(cards)
+
+cabinet = dict()
+cabinet['summer'] = 12
+cabinet['fall'] = 3
+cabinet['spring'] = 75
+print(cabinet)
+cabinet['fall'] = cabinet['fall'] + 2
+print(cabinet)
+```
+
+| | List | Dictionary |
+|---|---|---|
+| Tổ chức | Dãy giá trị theo thứ tự | Dãy cặp **key-value** |
+| Tra cứu bằng | **Vị trí** `0 .. len-1` | **Key** (nhãn) |
+| Cú pháp | `[ ]` | `{ }` |
+| Thêm phần tử | `lst.append(v)` | `d[key] = value` |
+| Sửa phần tử | `lst[1] = ...` | `d['fall'] = ...` |
+
+Ở ngôn ngữ khác, khái niệm này có tên **Associative Array** (Perl, PHP), **Map / HashMap** (Java), **Property Bag** (C#).
+
+:::ana
+List giống dãy tủ đồ ở phòng gym được đánh số 0, 1, 2...: muốn lấy đồ, bạn phải nhớ số tủ. Dictionary giống tủ có **dán tên** từng người: bạn chỉ cần biết tên "Lan" là tìm được tủ của Lan.
+
+**Khác ở chỗ:** tủ đồ thật có số lượng cố định, còn dictionary thêm "tủ" mới bất cứ lúc nào chỉ bằng cách gán `d['ten_moi'] = ...`. Và mỗi tên chỉ có **một** tủ: gán lại cùng key thì giá trị cũ bị thay.
+:::
+
+:::key
+Dictionary = cặp `key: value` trong `{ }`, tra bằng **key** chứ không bằng vị trí. Thêm hoặc sửa đều là `d[key] = value`.
+:::
+
+@concept literal | **Dictionary literal** và thứ tự
+
+Viết dictionary trực tiếp bằng ngoặc nhọn, mỗi cặp là `key: value`, các cặp cách nhau bằng dấu phẩy. Cách viết trực tiếp này gọi là [[literal|giá trị viết trực tiếp]] (giá trị viết sẵn trong code).
+
+```py run
+jjj = {'chuck': 1, 'fred': 42, 'jan': 100}
+print(jjj)
+ooo = {}
+print(ooo, len(jjj))
+del jjj['fred']
+print(jjj)
+```
+
+- `{}` là dictionary **rỗng** (không phải set!). Cũng có thể dùng `dict()`.
+- `len(d)` cho số cặp key-value.
+- `del d[key]` xoá một cặp (sách Python Crash Course).
+
+### Thứ tự trong dictionary
+
+- Trước Python 3.7, dictionary **không** giữ thứ tự.
+- Từ **Python 3.7** trở đi, dictionary nhớ đúng **thứ tự chèn** (insertion order): cặp nào thêm trước thì đứng trước.
+- "Insertion order" **không phải** "sorted order": Python không tự sắp xếp theo bảng chữ cái.
+
+### Key phải là kiểu immutable
+
+Key có thể là chuỗi, số, tuple, nhưng **không** được là list (vì list sửa được). Value thì là gì cũng được, kể cả list hay dictionary khác.
+
+:::err
+- Dùng `[ ]` thay vì `{ }` để viết dictionary literal.
+- Nghĩ dictionary tự sắp xếp key. Nó chỉ giữ thứ tự bạn thêm vào.
+- Dùng list làm key → TypeError: unhashable type: 'list'.
+:::
+
+:::key
+`{'a': 1, 'b': 2}`; `{}` rỗng. Từ Python 3.7 giữ **thứ tự chèn** (không phải thứ tự sắp xếp). Key phải immutable.
+:::
+
+@concept keyerror | **KeyError** và toán tử **in**
+
+Truy cập một key chưa có trong dictionary là **lỗi** [[KeyError|lỗi không có khoá]]:
+
+```py run
+ccc = dict()
+print('csev' in ccc)
+print(ccc['csev'])
+```
+
+Với dictionary, `in` kiểm tra **key**, không phải value:
+
+```py run
+d = {'chuck': 1, 'fred': 42}
+print('fred' in d)
+print(42 in d)
+print(42 in d.values())
+```
+
+### Đếm bằng dictionary: cách dài
+
+Biết `in` rồi, ta viết được chương trình đếm tên. Mẫu này rất quan trọng, vì đây là nền cho cách ngắn bằng `get()` ở phần sau.
+
+```py run
+counts = dict()
+names = ['csev', 'cwen', 'csev', 'zqian', 'cwen']
+for name in names:
+    if name not in counts:
+        counts[name] = 1
+    else:
+        counts[name] = counts[name] + 1
+print(counts)
+```
+
+:::ex
+**Theo dõi `counts` qua từng vòng.**
+
+1. `'csev'` chưa có → `counts = {'csev': 1}`.
+2. `'cwen'` chưa có → `{'csev': 1, 'cwen': 1}`.
+3. `'csev'` đã có → tăng thành 2: `{'csev': 2, 'cwen': 1}`.
+4. `'zqian'` chưa có → `{'csev': 2, 'cwen': 1, 'zqian': 1}`.
+5. `'cwen'` đã có → tăng thành 2. Kết quả `{'csev': 2, 'cwen': 2, 'zqian': 1}`.
+
+Lần đầu gặp một tên phải dùng nhánh `if` gán bằng 1. Nếu viết thẳng `counts[name] = counts[name] + 1` thì vòng đầu tiên đã báo KeyError, vì chưa có key nào để cộng.
+:::
+
+:::err
+- Tưởng `in` kiểm tra value. Nó kiểm tra **key**; muốn kiểm tra value thì `x in d.values()`.
+- Viết `counts[name] += 1` khi `name` chưa có → KeyError.
+:::
+
+:::key
+Key chưa có → **KeyError**. `key in d` kiểm tra **key**. Đếm: chưa có thì gán 1, có rồi thì cộng 1.
+:::
+
+@concept get | Method **get()**: trọng tâm của bài
+
+`d.get(key, default)` trả về value nếu key có trong dict, ngược lại trả về **giá trị mặc định** `default`, và **không báo lỗi**.
+
+```py run
+counts = {'csev': 2, 'cwen': 2}
+print(counts.get('csev', 0))
+print(counts.get('zzz', 0))
+print(counts.get('zzz'))
+print(counts)
+```
+
+Bốn dòng `if/else` dưới đây tương đương **một** dòng `get`:
+
+```py
+if name in counts:
+    x = counts[name]
+else:
+    x = 0
+
+x = counts.get(name, 0)
+```
+
+Nhờ vậy, chương trình đếm chỉ còn **một dòng** trong vòng lặp:
+
+```py run
+counts = dict()
+names = ['csev', 'cwen', 'csev', 'zqian', 'cwen']
+for name in names:
+    counts[name] = counts.get(name, 0) + 1
+print(counts)
+```
+
+:::ex
+**Đọc dòng `counts[name] = counts.get(name, 0) + 1` từ phải sang trái.**
+
+1. `counts.get(name, 0)`: lấy số đếm hiện tại; nếu tên chưa từng gặp thì lấy 0.
+2. `+ 1`: cộng thêm lần xuất hiện này.
+3. `counts[name] = ...`: ghi kết quả vào dict (tạo key mới nếu chưa có, ghi đè nếu đã có).
+
+Vòng đầu với `'csev'`: `get` trả 0, cộng 1, ghi `counts['csev'] = 1`. Lần gặp `'csev'` thứ hai: `get` trả 1, cộng 1, ghi 2.
+:::
+
+:::ana
+`get(key, 0)` giống hỏi thủ thư: "cuốn này có bao nhiêu lượt mượn rồi?". Nếu chưa có thẻ cho cuốn đó, thủ thư không la lên "không tìm thấy!" (KeyError) mà bình tĩnh trả lời "0 lượt". Bạn cộng 1 rồi tạo thẻ mới.
+
+**Khác ở chỗ:** chỉ hỏi bằng `get` thì thủ thư **không** tự tạo thẻ. Thẻ chỉ được tạo khi bạn gán `counts[name] = ...`.
+:::
+
+:::err
+- Quên tham số thứ hai: `counts.get(w)` trả `None`, rồi `None + 1` → **TypeError**.
+- Tưởng `get` thêm key vào dict. Không: `get` chỉ đọc.
+:::
+
+:::key
+`d.get(k, 0)` → value, hoặc 0 nếu chưa có, không lỗi, không thêm key. Đếm một dòng: `counts[w] = counts.get(w, 0) + 1`.
+:::
+
+@concept count | **Counting pattern**: đếm từ trong văn bản
+
+Kết hợp `split()` ([bài 8](#l08-split)) với `get()`, ta đếm được số lần mỗi từ xuất hiện:
+
+```py run in="the clown ran after the car and the car ran into the tent and the tent fell down on the clown and the car"
+counts = dict()
+print('Enter a line of text:')
+line = input('')
+words = line.split()
+print('Words:', words)
+for word in words:
+    counts[word] = counts.get(word, 0) + 1
+print('Counts', counts)
+```
+
+Đếm theo dòng trong file thì cần **hai vòng lặp lồng nhau**: vòng ngoài đi qua từng dòng, vòng trong đi qua từng từ của dòng đó.
+
+```py run
+counts = dict()
+for line in open('romeo.txt'):
+    words = line.split()
+    for word in words:
+        counts[word] = counts.get(word, 0) + 1
+print(counts)
+```
+
+:::key
+Mẫu đếm: `for word in line.split(): counts[word] = counts.get(word, 0) + 1`. Đọc file thì lồng thêm vòng `for line in fhand:` bên ngoài.
+:::
+
+@concept loop | Duyệt dictionary: **keys()**, **values()**, **items()**
+
+Vòng `for` trên dictionary đi qua các **key**:
+
+```py run
+counts = {'chuck': 1, 'fred': 42, 'jan': 100}
+for key in counts:
+    print(key, counts[key])
+```
+
+Ba method trả về ba "góc nhìn" khác nhau:
+
+```py run
+jjj = {'chuck': 1, 'fred': 42, 'jan': 100}
+print(list(jjj))
+print(list(jjj.keys()))
+print(list(jjj.values()))
+print(list(jjj.items()))
+```
+
+| Gọi | Trả về | Ví dụ |
+|---|---|---|
+| `list(d)` hoặc `list(d.keys())` | Các **key** | `['chuck', 'fred', 'jan']` |
+| `list(d.values())` | Các **value** | `[1, 42, 100]` |
+| `list(d.items())` | Các **tuple** `(key, value)` | `[('chuck', 1), ('fred', 42), ...]` |
+
+### Hai biến lặp
+
+`items()` trả về từng cặp, nên bạn có thể dùng **hai** [[iteration variable|biến lặp]] cùng lúc: biến đầu nhận key, biến sau nhận value.
+
+```py run
+jjj = {'chuck': 1, 'fred': 42, 'jan': 100}
+for aaa, bbb in jjj.items():
+    print(aaa, bbb)
+```
+
+Cách tách một tuple thành hai biến như vậy gọi là tuple assignment, học kỹ ở [bài 10](#l10-assign).
+
+:::book
+Sách Python Crash Course thêm hai mẹo duyệt:
+
+- Duyệt key **theo thứ tự chữ cái**: `for name in sorted(d.keys()):`.
+- Duyệt value **không trùng lặp**: `for lang in set(d.values()):`. [[set|tập hợp không trùng lặp]] (tập hợp) là collection mà mỗi phần tử chỉ xuất hiện một lần.
+:::
+
+```py run
+favorite_languages = {'jen': 'python', 'sarah': 'c', 'edward': 'rust', 'phil': 'python'}
+for name in sorted(favorite_languages.keys()):
+    print(name.title() + ', thank you for taking the poll.')
+for language in set(favorite_languages.values()):
+    print(language.title())
+```
+
+:::err
+- Viết `for k, v in d:` (thiếu `.items()`) → lỗi, vì duyệt `d` chỉ cho key.
+- Tưởng `for x in d:` duyệt value. Nó duyệt **key**.
+:::
+
+:::key
+`for k in d:` duyệt key. `for k, v in d.items():` có cả key và value. `d.items()` cho các tuple `(key, value)`.
+:::
+
+@concept nest | **Nesting**: list và dictionary lồng nhau
+
+:::book
+Phần này lấy từ sách Python Crash Course. [[Nesting|lồng nhau]] (lồng nhau) là cất collection bên trong collection khác. Có ba dạng hay gặp:
+
+1. **List chứa dictionary**: mỗi phần tử là một "bản ghi", ví dụ danh sách các người ngoài hành tinh trong game.
+2. **Dictionary chứa list**: một key có nhiều value, ví dụ một bánh pizza có nhiều topping.
+3. **Dictionary chứa dictionary**: mỗi key là một đối tượng có nhiều thuộc tính, ví dụ mỗi username có thông tin họ, tên, nơi ở.
+:::
+
+```py run
+aliens = [{'color': 'green', 'points': 5}, {'color': 'yellow', 'points': 10}]
+for alien in aliens:
+    print(alien['color'], alien['points'])
+
+pizza = {'crust': 'thick', 'toppings': ['mushrooms', 'extra cheese']}
+for topping in pizza['toppings']:
+    print('\t' + topping)
+
+users = {'aeinstein': {'first': 'albert', 'location': 'princeton'},
+         'mcurie': {'first': 'marie', 'location': 'paris'}}
+for username, info in users.items():
+    print(username, info['first'].title(), info['location'].title())
+```
+
+Đọc từ ngoài vào trong: `pizza['toppings']` là một list, nên có thể duyệt; `info['first']` là chuỗi, nên gọi được `.title()`.
+
+:::key
+Truy cập lồng nhau đọc từ trái sang phải: `users['mcurie']['location']` → `'paris'`.
+:::
+
+@concept bigword | Chương trình hoàn chỉnh: từ xuất hiện nhiều nhất
+
+Đây là chương trình "tổng kết" của bài, kết hợp đọc file, double loop, `get()` và mẫu tìm lớn nhất với `None` của [bài 5](#l05-smallest). Rất nên thuộc.
+
+```py run in="romeo.txt"
+name = input('Enter file:')
+handle = open(name)
+
+counts = dict()
+for line in handle:
+    words = line.split()
+    for word in words:
+        counts[word] = counts.get(word, 0) + 1
+
+bigcount = None
+bigword = None
+for word, count in counts.items():
+    if bigcount is None or count > bigcount:
+        bigword = word
+        bigcount = count
+
+print(bigword, bigcount)
+```
+
+:::ex
+**Chia chương trình thành ba phần.**
+
+1. **Mở file** theo tên người dùng nhập ([bài 13](#l13)).
+2. **Đếm**: vòng ngoài từng dòng, vòng trong từng từ, `counts[word] = counts.get(word, 0) + 1`.
+3. **Tìm lớn nhất**: duyệt `counts.items()` với hai biến `word, count`. Lần đầu `bigcount` là `None` nên gán luôn; các lần sau chỉ thay khi `count > bigcount`. Phải cập nhật **cả hai** biến `bigword` và `bigcount` cùng lúc.
+
+Với `romeo.txt`, ba từ `is`, `the`, `and` cùng xuất hiện 3 lần. Vì điều kiện là `>` (lớn hơn hẳn), từ gặp **trước** trong thứ tự chèn được giữ lại, nên kết quả là `is 3`. Nếu đổi thành `>=` thì từ gặp sau cùng (`and`) sẽ thắng.
+:::
+
+:::err
+- Chỉ cập nhật `bigcount` mà quên `bigword` → in ra sai từ.
+- Khởi tạo `bigcount = 0` vẫn chạy được ở đây (vì số đếm luôn ≥ 1), nhưng `None` là mẫu chuẩn của slide.
+:::
+
+:::key
+Đếm bằng `get` → duyệt `items()` → `if bigcount is None or count > bigcount:` cập nhật cả `bigword` và `bigcount`.
+:::
+
+@section cmp | So sánh các cách lấy giá trị
+
+| Cách | Key có | Key không có |
+|---|---|---|
+| `d[key]` | Trả value | **KeyError** |
+| `d.get(key)` | Trả value | Trả `None` |
+| `d.get(key, 0)` | Trả value | Trả `0` |
+| `key in d` | `True` | `False` |
+
+@section sum | Tóm tắt bài
+
+- Dictionary: cặp `key: value` trong `{ }`, tra bằng key. Thêm/sửa `d[k] = v`, xoá `del d[k]`.
+- Từ Python 3.7 giữ thứ tự chèn (không phải thứ tự sắp xếp). Key phải immutable.
+- Key chưa có → KeyError. `in` kiểm tra key.
+- `d.get(k, 0)` không lỗi. Đếm: `counts[w] = counts.get(w, 0) + 1`.
+- Duyệt: `for k in d`, `d.keys() / values() / items()`, `for k, v in d.items():`.
+- Từ nhiều nhất: đếm + mẫu `None` trên `items()`.
+
+@check
+?? `counts.get('x', 0)` làm gì khi `'x'` chưa có trong dict? Nó có thêm `'x'` vào dict không?
+=> Trả về `0`, không báo lỗi, và **không** thêm key vào dict.
+?? `d = {}; d['a'] = d.get('a', 0) + 1; d['a'] = d.get('a', 0) + 1; print(d)` in gì?
+=> `{'a': 2}`.
+?? `d.items()` trả về gì? Vì sao `for k, v in d:` báo lỗi?
+=> Dãy các tuple `(key, value)`. Duyệt `d` chỉ cho từng key (một chuỗi), không tách được thành hai biến.

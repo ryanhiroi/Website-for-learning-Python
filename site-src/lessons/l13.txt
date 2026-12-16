@@ -1,0 +1,407 @@
+@section big | Bài này nói về gì?
+
+Tới giờ, mọi dữ liệu của bạn đều nằm trong biến, tức là trong **RAM** (bộ nhớ chính). Tắt chương trình là mất hết. Dữ liệu thật ngoài đời (email, nhật ký server, danh sách sinh viên) thì nằm trong **file** trên ổ đĩa, gọi là **secondary memory** (bộ nhớ phụ), và vẫn còn đó khi tắt máy.
+
+Bài này dạy cách **mở file, đọc từng dòng, lọc những dòng cần, và ghi file**. Bạn sẽ thấy file chỉ là "một dãy các dòng", nên mọi thứ đã học (vòng `for`, `startswith`, `split`, `find`, đếm, cộng) áp dụng ngay được. Câu hỏi kinh điển của bài: **vì sao in từng dòng lại thừa dòng trống**, và cách sửa bằng `rstrip()`.
+
+@section pre | Kiến thức cần có trước
+
+- Vòng `for`, `continue` và loop idioms đếm, cộng ([bài 5](#l05-idioms)).
+- Method chuỗi `startswith`, `find`, `rstrip`, toán tử `in` ([bài 6](#l06-methods)).
+- `try / except` để bắt lỗi ([bài 3](#l03-try)).
+
+@concept what | **Text file** và ký tự **newline**
+
+[[Secondary memory|bộ nhớ phụ]] (bộ nhớ phụ: ổ cứng, SSD, USB) chậm hơn RAM nhưng giữ dữ liệu khi tắt máy ([bài 1](#l01-hw)). Dữ liệu ở đó được lưu thành file.
+
+Một [[text file|tệp văn bản]] có thể hình dung là **một dãy các dòng** (sequence of lines). Mỗi dòng kết thúc bằng một ký tự đặc biệt gọi là [[newline|ký tự xuống dòng]] (ký tự xuống dòng):
+
+```text
+From stephen.marquard@uct.ac.za Sat Jan  5 09:14:16 2008\n
+Return-Path: <postmaster@collab.sakaiproject.org>\n
+Date: Sat, 5 Jan 2008 09:12:18 -0500\n
+From: stephen.marquard@uct.ac.za\n
+```
+
+### Newline là MỘT ký tự
+
+Trong chuỗi, newline viết là `\n`. Dù gõ bằng hai ký hiệu (`\` và `n`), Python coi nó là **một** ký tự.
+
+```py run
+stuff = 'Hello\nWorld!'
+print(stuff)
+stuff = 'X\nY'
+print(stuff)
+print(len(stuff))
+```
+
+`len('X\nY')` là **3**: chữ X, ký tự newline, chữ Y.
+
+:::err
+- Tưởng `\n` là 2 ký tự → đếm sai độ dài.
+:::
+
+:::key
+Text file = dãy các dòng, mỗi dòng kết thúc bằng `\n`. `\n` là **một** ký tự: `len('X\nY') == 3`.
+:::
+
+@concept open | **open()** và **file handle**
+
+```py
+handle = open(filename, mode)
+```
+
+- `filename`: chuỗi tên file, ví dụ `'mbox-short.txt'`.
+- `mode`: tuỳ chọn. `'r'` để **đọc** (mặc định, không ghi cũng được), `'w'` để **ghi**.
+- Trả về một [[file handle|biến điều khiển tệp]] (biến điều khiển file): một biến dùng để thao tác với file.
+
+`open()` giống thao tác "File → Open" trong Word: mới chỉ **mở**, **chưa đọc** nội dung.
+
+```py run
+fhand = open('mbox-short.txt')
+print(fhand)
+print(type(fhand))
+```
+
+In `fhand` không ra nội dung file, mà ra một object mô tả file (tên, mode, encoding).
+
+### File không tồn tại
+
+```py run
+fhand = open('stuff.txt')
+```
+
+Mở file không có báo [[FileNotFoundError|lỗi không tìm thấy tệp]]. Cách xử lý bằng `try/except` ở [phần sau](#l13-name).
+
+:::ana
+File handle giống **cái remote TV**: cầm remote chưa có nghĩa là đã xem phim, nhưng mọi thao tác (chuyển kênh, tăng âm) đều đi qua nó. Tương tự, mọi việc đọc/ghi file đều đi qua handle.
+:::
+
+:::err
+- Tưởng `open()` đọc luôn nội dung. Nó chỉ trả về **handle**.
+- Nhầm `'r'` với `'w'`: mở bằng `'w'` sẽ **xoá sạch** nội dung cũ của file.
+:::
+
+:::key
+`fhand = open('ten_file')` trả về **file handle** (chưa đọc nội dung). Mode `'r'` đọc (mặc định), `'w'` ghi (xoá nội dung cũ). File không có → FileNotFoundError.
+:::
+
+@concept loop | Đọc file: duyệt handle bằng **for** và **read()**
+
+File handle mở để đọc có thể coi như **một dãy các chuỗi**, mỗi dòng là một chuỗi. Vì vậy duyệt bằng `for` là đọc từng dòng:
+
+```py run
+xfile = open('romeo.txt')
+for cheese in xfile:
+    print(cheese)
+```
+
+(Tên biến lặp `cheese` để nhắc rằng đặt tên gì cũng được. Dòng trống thừa giữa các dòng sẽ được giải thích ngay ở phần sau.)
+
+### Đếm số dòng
+
+Kết hợp với mẫu đếm của [bài 5](#l05-idioms):
+
+```py run
+fhand = open('mbox-short.txt')
+count = 0
+for line in fhand:
+    count = count + 1
+print('Line Count:', count)
+```
+
+File `mbox.txt` thật của py4e có 132045 dòng; file mẫu trong web này ngắn hơn.
+
+### Đọc cả file vào một chuỗi: read()
+
+```py run
+fhand = open('mbox-short.txt')
+inp = fhand.read()
+print(len(inp))
+print(inp[:20])
+```
+
+`read()` nạp **toàn bộ** file, kể cả các ký tự newline, vào **một** chuỗi duy nhất. Sau đó bạn dùng mọi thao tác chuỗi trên nó (slicing, `split`, `count`...).
+
+| | `for line in fhand:` | `fhand.read()` |
+|---|---|---|
+| Đọc | Từng dòng một | Cả file một lần |
+| Kết quả | Mỗi vòng một chuỗi (có `\n` cuối) | Một chuỗi lớn |
+| Dùng khi | Lọc, xử lý từng dòng | File nhỏ, cần thao tác trên cả nội dung |
+
+:::err
+- Duyệt cùng một handle **hai lần** mà không mở lại → lần hai không có gì, vì handle đã đọc tới cuối file.
+:::
+
+```py run
+fhand = open('romeo.txt')
+print(len(fhand.read()))
+print(len(fhand.read()))
+```
+
+:::key
+`for line in fhand:` đọc từng dòng. `fhand.read()` đọc cả file thành một chuỗi. Handle đã đọc hết thì muốn đọc lại phải `open` lại.
+:::
+
+@concept rstrip | Bẫy dòng trống và **rstrip()**
+
+Tìm và in các dòng bắt đầu bằng `From:`:
+
+```py run
+fhand = open('mbox-short.txt')
+for line in fhand:
+    if line.startswith('From:'):
+        print(line)
+```
+
+Kết quả có **dòng trống xen kẽ**! Vì sao?
+
+:::ex
+**Giải thích dòng trống.**
+
+1. Mỗi dòng đọc từ file **đã có sẵn `\n` ở cuối**: `'From: stephen.marquard@uct.ac.za\n'`.
+2. `print()` lại **tự thêm một `\n` nữa** sau mọi thứ nó in.
+3. Hai lần xuống dòng liên tiếp tạo ra một dòng trống.
+:::
+
+**Cách sửa**: `rstrip()` bỏ khoảng trắng bên phải, và newline cũng được tính là khoảng trắng ([bài 6](#l06-methods)), nên bị cắt luôn.
+
+```py run
+fhand = open('mbox-short.txt')
+for line in fhand:
+    line = line.rstrip()
+    if line.startswith('From:'):
+        print(line)
+```
+
+:::book
+Sách Python Crash Course gặp đúng vấn đề này ở chương 10 và dùng cùng cách sửa: `rstrip()` để bỏ khoảng trắng thừa ở cuối, hoặc dùng `splitlines()` để tách nội dung thành các dòng **không kèm** `\n`.
+:::
+
+:::err
+- Quên `rstrip()` → output có dòng trống xen kẽ. **Đây là câu hỏi kinh điển.**
+- Viết `line.rstrip()` mà không gán lại → chuỗi immutable nên `line` không đổi ([bài 6](#l06-immut)).
+:::
+
+:::key
+Mỗi dòng đọc từ file có `\n` cuối; `print` thêm `\n` nữa → dòng trống. Sửa: `line = line.rstrip()`.
+:::
+
+@concept search | Lọc dòng: **continue**, **in** và tách dữ liệu
+
+### Bỏ qua dòng bằng continue
+
+Cách viết phổ biến: kiểm tra điều kiện "**không** phải dòng cần" rồi `continue` ([bài 5](#l05-break)). Phần xử lý chính nằm ngoài cùng, không bị thụt lề sâu.
+
+```py run
+fhand = open('mbox-short.txt')
+for line in fhand:
+    line = line.rstrip()
+    if not line.startswith('From:'):
+        continue
+    print(line)
+```
+
+### Dùng in để tìm ở bất kỳ đâu trong dòng
+
+`startswith` chỉ xét đầu dòng. Muốn tìm chuỗi ở **bất kỳ đâu**, dùng `in`:
+
+```py run
+fhand = open('mbox-short.txt')
+for line in fhand:
+    line = line.rstrip()
+    if not '@uct.ac.za' in line:
+        continue
+    print(line)
+```
+
+### `From:` khác `From `
+
+File mbox có **hai loại** dòng bắt đầu bằng "From":
+
+| Dòng | Ví dụ | Dùng để |
+|---|---|---|
+| `From ` (có **dấu cách**) | `From stephen.marquard@uct.ac.za Sat Jan  5 09:14:16 2008` | Dòng **đầu mỗi email**, có thứ và giờ |
+| `From:` (có **dấu hai chấm**) | `From: stephen.marquard@uct.ac.za` | Dòng header, chỉ có địa chỉ |
+
+### Tách dữ liệu: trung bình spam confidence
+
+Kết hợp lọc dòng với `find` và slicing ([bài 6](#l06-parse)):
+
+```py run
+fhand = open('mbox-short.txt')
+count = 0
+total = 0
+for line in fhand:
+    line = line.rstrip()
+    if not line.startswith('X-DSPAM-Confidence:'):
+        continue
+    pos = line.find(':')
+    total = total + float(line[pos + 1:].strip())
+    count = count + 1
+print('Average spam confidence:', total / count)
+```
+
+:::err
+- Nhầm `startswith('From:')` (header) với `startswith('From ')` (dòng đầu mỗi email). Hai thứ khác nhau!
+- Viết `if not '@uct.ac.za' in line` hay `if '@uct.ac.za' not in line` đều đúng; đừng nhầm thành `line in '@uct.ac.za'`.
+:::
+
+:::key
+Mẫu lọc: `line = line.rstrip()` → `if not dieu_kien: continue` → xử lý. `startswith` cho đầu dòng, `in` cho bất kỳ đâu.
+:::
+
+@concept name | Nhận tên file từ người dùng và **try/except**
+
+Thay vì ghi cứng tên file trong code, hỏi người dùng bằng `input()`:
+
+```py run in="mbox-short.txt"
+fname = input('Enter the file name: ')
+fhand = open(fname)
+count = 0
+for line in fhand:
+    if line.startswith('Subject:'):
+        count = count + 1
+print('There were', count, 'subject lines in', fname)
+```
+
+Nhưng nếu người dùng gõ sai tên thì chương trình báo FileNotFoundError và dừng một cách khó coi. Hãy bọc `open()` trong `try/except` ([bài 3](#l03-try)):
+
+```py run in="na na boo boo"
+fname = input('Enter the file name: ')
+try:
+    fhand = open(fname)
+except:
+    print('File cannot be opened:', fname)
+    quit()
+
+count = 0
+for line in fhand:
+    if line.startswith('Subject:'):
+        count = count + 1
+print('There were', count, 'subject lines in', fname)
+```
+
+`quit()` **dừng chương trình ngay**. Không có nó, chương trình sẽ chạy tiếp xuống vòng `for` và báo NameError vì `fhand` chưa từng được tạo.
+
+:::book
+Sách Python Crash Course viết rõ loại lỗi và thêm khối `else`:
+
+```py
+try:
+    contents = path.read_text()
+except FileNotFoundError:
+    print(f"Sorry, the file {path} does not exist.")
+else:
+    words = contents.split()
+```
+
+- `except FileNotFoundError:` chỉ bắt đúng lỗi không tìm thấy file (an toàn hơn `except:` trơn, vốn bắt mọi lỗi).
+- Khối `else` chạy **chỉ khi `try` không có lỗi**: đặt code phụ thuộc vào việc mở file thành công ở đây.
+- Muốn "im lặng bỏ qua" lỗi thì viết `pass` trong `except`: `pass` là lệnh không làm gì cả, dùng để giữ chỗ.
+:::
+
+:::key
+`try: fhand = open(fname)` / `except: print(...); quit()`. Sách: `except FileNotFoundError:` + `else:` (chạy khi không lỗi); `pass` = không làm gì.
+:::
+
+@concept write | Ghi file: mode **'w'**, **write()** và **pathlib**
+
+Mở với mode `'w'` để ghi. Method `write()` ghi một chuỗi vào file và **không tự thêm** `\n`, nên bạn phải tự thêm.
+
+```py run
+fout = open('output.txt', 'w')
+fout.write('Line one\n')
+fout.write('Line two\n')
+fout.close()
+print(open('output.txt').read())
+```
+
+- `'w'` tạo file mới nếu chưa có; nếu đã có thì **xoá sạch** nội dung cũ rồi mới ghi.
+- `close()` đóng file, đảm bảo dữ liệu thật sự được ghi xuống đĩa.
+- Cách an toàn hơn là `with open('output.txt', 'w') as fout:`: Python **tự đóng file** khi ra khỏi khối `with`.
+
+:::book
+Sách Python Crash Course (bản 3) dùng module **pathlib**, gọn hơn `open()`:
+
+```py
+from pathlib import Path
+path = Path('pi_digits.txt')
+contents = path.read_text()
+lines = contents.splitlines()
+path.write_text("I love programming.\n")
+```
+
+- `Path('ten_file')` tạo object đại diện cho đường dẫn file.
+- `read_text()` đọc cả file thành một chuỗi (giống `open(...).read()`); `splitlines()` tách thành list dòng, không kèm `\n`.
+- `write_text(chuoi)` ghi cả chuỗi vào file (xoá nội dung cũ), tự mở và đóng file.
+- **Đường dẫn tương đối** (relative path) như `'text_files/a.txt'` tính từ thư mục chương trình đang chạy; **đường dẫn tuyệt đối** (absolute path) ghi đủ từ gốc ổ đĩa, ví dụ `'/home/eric/data/a.txt'`.
+:::
+
+```py run
+from pathlib import Path
+path = Path('romeo.txt')
+lines = path.read_text().splitlines()
+print(lines[0])
+print(len(lines))
+Path('note.txt').write_text('Python\nRocks\n')
+print(Path('note.txt').read_text().splitlines())
+```
+
+:::err
+- Mở file đang có dữ liệu bằng `'w'` → mất hết dữ liệu cũ.
+- Quên `\n` khi `write` → mọi thứ dính thành một dòng.
+:::
+
+:::key
+`open(f, 'w')` ghi (xoá cũ); `write()` không tự thêm `\n`; nhớ `close()` hoặc dùng `with`. pathlib: `Path(f).read_text()`, `.write_text(s)`, `.splitlines()`.
+:::
+
+@concept json | Lưu dữ liệu có cấu trúc: **json**
+
+:::book
+Phần này lấy từ sách Python Crash Course, và là cầu nối sang [bài 14 (API)](#l14-json). [[JSON|định dạng dữ liệu JavaScript Object Notation]] (JavaScript Object Notation) là định dạng văn bản để lưu list, dictionary, số, chuỗi; hầu như ngôn ngữ nào cũng đọc được.
+
+- `json.dumps(obj)` (dump string): biến object Python thành **chuỗi** JSON.
+- `json.loads(chuoi)` (load string): biến chuỗi JSON ngược lại thành object Python.
+:::
+
+```py run
+import json
+from pathlib import Path
+numbers = [2, 3, 5, 7, 11, 13]
+path = Path('numbers.json')
+contents = json.dumps(numbers)
+path.write_text(contents)
+
+contents = path.read_text()
+loaded = json.loads(contents)
+print(loaded, type(loaded))
+
+user = {'username': 'eric', 'langs': ['python', 'c']}
+s = json.dumps(user)
+print(s, type(s))
+print(json.loads(s)['langs'][0])
+```
+
+:::key
+`json.dumps(obj)` → chuỗi JSON; `json.loads(s)` → object Python. Kết hợp `write_text`/`read_text` để lưu và nạp lại dữ liệu.
+:::
+
+@section sum | Tóm tắt bài
+
+- File text = dãy dòng, mỗi dòng kết thúc bằng `\n` (một ký tự).
+- `open(f)` trả **file handle**, chưa đọc nội dung. `'r'` đọc, `'w'` ghi (xoá cũ). File không có → FileNotFoundError.
+- `for line in fhand:` đọc từng dòng; `fhand.read()` đọc cả file thành một chuỗi.
+- In dòng thừa dòng trống → `line = line.rstrip()`.
+- Lọc: `if not line.startswith(...): continue`; `in` tìm ở bất kỳ đâu. `From ` khác `From:`.
+- Tên file sai: `try/except` + `quit()`. Sách: `except FileNotFoundError` + `else`, `pass`.
+- Ghi: `write()` (tự thêm `\n`), `close()`/`with`; pathlib `read_text/write_text/splitlines`; `json.dumps/loads`.
+
+@check
+?? `open()` trả về cái gì? Nó đã đọc nội dung file chưa?
+=> Một **file handle**. Chưa đọc nội dung; phải duyệt bằng `for` hoặc gọi `read()`.
+?? Vì sao `print(line)` khi duyệt file lại in ra dòng trống? Sửa thế nào?
+=> Mỗi `line` đã có `\n` ở cuối, `print()` thêm `\n` nữa nên thành hai lần xuống dòng. Sửa bằng `line = line.rstrip()`.
+?? Trong đoạn `try/except` mở file, vì sao cần `quit()` trong `except`?
+=> Để dừng chương trình ngay. Nếu không, code chạy tiếp xuống vòng `for` và báo NameError vì `fhand` chưa được tạo.

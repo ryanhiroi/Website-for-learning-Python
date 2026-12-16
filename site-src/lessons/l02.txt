@@ -1,0 +1,434 @@
+@section big | Bài này nói về gì?
+
+Ở bài 1, máy tính là người phụ bếp làm theo công thức. Nhưng nấu ăn thì phải có chỗ để đồ: tô đựng bột, ly đựng nước, hộp đựng đường. Trong lập trình, những "cái tô có dán nhãn" đó gọi là **biến** (variable).
+
+Bài này dạy bạn cách cất dữ liệu vào biến, làm phép tính với chúng, hiểu vì sao `'5' + 1` lại báo lỗi còn `5 + 1` thì không, và cách nhận dữ liệu người dùng gõ vào bằng `input()`. Đây là những viên gạch nhỏ nhất, bài nào sau này cũng dùng tới.
+
+@section pre | Kiến thức cần có trước
+
+- Biết chạy một đoạn code và đọc output ([bài 1, program](#l01-program)).
+- Biết luồng **sequential**: Python chạy từ trên xuống, từng dòng một ([bài 1, program flow](#l01-flow)). Điều này cực kỳ quan trọng khi một biến bị gán lại nhiều lần.
+
+@concept var | **Constants** và **Variables**: hằng và biến
+
+### Constant: giá trị viết thẳng vào code
+
+[[Constant|hằng]] (hằng, hay literal) là giá trị cố định bạn viết trực tiếp trong code, không bao giờ tự đổi. Có hai loại hay gặp:
+
+- Số: `123`, `98.6`, `-5`.
+- Chuỗi chữ ([[string|chuỗi ký tự]]): `'Hello'` hoặc `"Hello"`. Nháy đơn hay nháy kép đều được, miễn là mở và đóng cùng một loại.
+
+### Variable: cái hộp có dán tên
+
+[[Variable|biến]] (biến) là một chỗ có tên trong bộ nhớ (RAM) để cất dữ liệu và lấy ra dùng sau. Bạn tự đặt tên cho nó, và có thể **gán đè** giá trị mới bất cứ lúc nào. Khi gán đè, giá trị cũ mất luôn.
+
+```py run
+x = 12.2
+y = 14
+print(x, y)
+x = 100
+print(x, y)
+```
+
+Dòng 4 gán `100` vào `x`, giá trị `12.2` cũ bị thay thế. `y` không bị ảnh hưởng.
+
+### Quy tắc đặt tên biến
+
+| Quy tắc | Hợp lệ | Không hợp lệ |
+|---|---|---|
+| Bắt đầu bằng **chữ cái** hoặc dấu gạch dưới `_` | `spam`, `_speed` | `23spam` (bắt đầu bằng số) |
+| Chỉ gồm chữ, số và `_` | `spam23`, `total_pay` | `#sign`, `var.12`, `my-name` |
+| **Phân biệt hoa thường** | `spam`, `Spam`, `SPAM` là ba biến khác nhau | |
+| Không trùng reserved word | `class_name` | `class`, `for`, `if` |
+
+### Đặt tên gợi nhớ (mnemonic variable names)
+
+Python không quan tâm bạn đặt tên gì, nhưng người đọc thì có. So sánh hai đoạn code làm **cùng một việc**:
+
+```py
+x1q3z9ocd = 35.0
+x1q3z9afd = 12.50
+x1q3p9afd = x1q3z9ocd * x1q3z9afd
+
+hours = 35.0
+rate = 12.50
+pay = hours * rate
+```
+
+Đoạn thứ hai đọc là hiểu ngay: tính lương = số giờ × lương mỗi giờ. Tên gợi nhớ ([[mnemonic|dễ nhớ, gợi nghĩa]]) giúp bạn tìm lỗi nhanh hơn và người chấm bài hiểu ý bạn.
+
+:::book
+Sách Python Crash Course gợi ý thêm: nên coi biến là **cái nhãn dán lên một giá trị**, chứ không hẳn là cái hộp chứa giá trị. Cách nghĩ này sẽ giúp bạn rất nhiều ở [bài 8](#l08-copy), khi hai biến cùng "dán" lên một list.
+
+Sách cũng chỉ cách đọc lỗi [[NameError|lỗi tên chưa định nghĩa]]: nếu gõ sai tên biến, ví dụ tạo `message` nhưng in `mesage`, Python báo `NameError: name 'mesage' is not defined`. Dòng cuối của thông báo lỗi ([[traceback|thông báo lỗi chi tiết]]) luôn cho biết lỗi gì, còn dòng phía trên chỉ ra lỗi nằm ở dòng code nào.
+:::
+
+```py run
+message = "Hello Python learner!"
+print(mesage)
+```
+
+:::ana
+Biến giống ngăn tủ có dán nhãn tên. Bạn bỏ đồ vào ngăn "giay", lúc sau mở ngăn "giay" ra là thấy. Bỏ đôi giày mới vào thì đôi cũ phải lấy ra (gán đè).
+
+**Khác ở chỗ:** ngăn tủ thật có thể chứa nhiều đồ cùng lúc, còn một biến tại một thời điểm chỉ giữ **một** giá trị. Muốn giữ nhiều giá trị, bạn sẽ dùng list ở bài 8.
+:::
+
+:::err
+- Đặt tên bắt đầu bằng số (`2spam`) hoặc có dấu chấm, dấu gạch ngang (`var.12`, `my-name`): **SyntaxError**.
+- Tạo `Total` nhưng dùng `total`: **NameError**, vì Python phân biệt hoa thường.
+- Dùng biến trước khi gán giá trị cho nó: cũng là **NameError**.
+:::
+
+:::key
+Biến = tên dán lên một giá trị trong bộ nhớ, gán đè được. Tên biến: bắt đầu bằng chữ hoặc `_`, chỉ gồm chữ/số/`_`, phân biệt hoa thường, không trùng reserved word.
+:::
+
+@concept assign | **Assignment statement**: câu lệnh gán
+
+[[Assignment statement|câu lệnh gán]] (câu lệnh gán) dùng dấu `=`, nhưng **không** có nghĩa là "bằng" như trong toán. Nó có nghĩa là: *tính vế phải trước, rồi cất kết quả vào biến ở vế trái*.
+
+Vế phải được gọi là một [[expression|biểu thức]] (biểu thức): bất kỳ thứ gì tính ra được một giá trị, như `3 + 4`, `hours * rate`, hay chỉ `x`.
+
+```py run
+x = 0.6
+x = 3.9 * x * (1 - x)
+print(x)
+```
+
+:::ex
+**Dòng `x = 3.9 * x * (1 - x)` chạy thế nào khi `x` đang là `0.6`?**
+
+1. Python **chưa đụng** tới vế trái. Nó tính vế phải trước, dùng giá trị hiện tại của `x` là `0.6`.
+2. `(1 - x)` = `1 - 0.6` = `0.4`.
+3. `3.9 * 0.6` = `2.34`, rồi `2.34 * 0.4` = `0.936`.
+4. Bây giờ mới cất `0.936` vào `x`. Giá trị `0.6` cũ bị thay thế.
+
+Đó là lý do một câu như `x = x + 1` hoàn toàn hợp lý trong Python (dù vô lý trong toán): "lấy x hiện tại cộng 1, rồi cất lại vào x".
+:::
+
+:::book
+**Gán nhiều biến trong một dòng** ([[multiple assignment|gán nhiều biến cùng lúc]]): `x, y, z = 0, 0, 0`. Số tên bên trái phải bằng số giá trị bên phải. Bạn sẽ gặp lại cú pháp này ở [bài 10 (tuple assignment)](#l10-assign).
+
+**Hằng số theo quy ước**: Python không có kiểu hằng thật sự, nhưng lập trình viên viết tên toàn chữ hoa, ví dụ `MAX_CONNECTIONS = 5000`, để báo cho người đọc: "đừng đổi giá trị này".
+
+**Dấu gạch dưới trong số lớn**: `universe_age = 14_000_000_000` dễ đọc hơn hẳn. Python bỏ qua dấu `_`, khi in ra vẫn là `14000000000`.
+:::
+
+```py run
+x, y, z = 1, 2, 3
+print(x, y, z)
+MAX_CONNECTIONS = 5000
+universe_age = 14_000_000_000
+print(MAX_CONNECTIONS, universe_age)
+```
+
+:::ana
+Lệnh gán giống bấm máy tính rồi ghi kết quả vào sổ: bạn bấm phép tính xong (vế phải), nhìn kết quả, rồi mới tẩy số cũ trong sổ và ghi số mới vào (vế trái).
+:::
+
+:::err
+- Đọc `x = x + 1` như phương trình toán rồi nghĩ "vô nghiệm". Trong Python đây là "tăng `x` thêm 1".
+- Viết ngược `5 = x`: **SyntaxError**, vì vế trái phải là tên biến.
+- Nhầm `=` (gán) với `==` (so sánh, học ở [bài 3](#l03-cmp)).
+:::
+
+:::key
+`=` là **gán**: tính vế phải trước bằng giá trị hiện tại, rồi cất vào biến vế trái. `x = x + 1` nghĩa là tăng `x` thêm 1.
+:::
+
+@concept ops | **Numeric operators**: các toán tử số học
+
+[[Operator|toán tử]] (toán tử) là ký hiệu đại diện cho một phép tính. Python dùng các ký hiệu sau, vì bàn phím không có dấu × và ÷:
+
+| Toán tử | Phép tính | Ví dụ | Kết quả |
+|---|---|---|---|
+| `+` | cộng | `2 + 3` | `5` |
+| `-` | trừ | `5 - 2` | `3` |
+| `*` | nhân | `440 * 12` | `5280` |
+| `/` | chia (luôn ra float) | `9 / 2` | `4.5` |
+| `//` | chia lấy phần nguyên | `9 // 2` | `4` |
+| `%` | chia lấy dư (remainder) | `23 % 5` | `3` |
+| `**` | luỹ thừa | `4 ** 3` | `64` |
+
+### Toán tử `%` (modulo) dùng để làm gì?
+
+`%` cho **số dư** của phép chia. `23 % 5` là `3` vì 23 = 5 × 4 + **3**. Nó cực kỳ hữu ích:
+
+- Kiểm tra chẵn lẻ: `n % 2 == 0` nghĩa là `n` chẵn.
+- Kiểm tra chia hết: `n % 3 == 0` nghĩa là `n` chia hết cho 3.
+- Đổi đơn vị: 135 phút là `135 // 60` = 2 giờ và `135 % 60` = 15 phút.
+
+```py run
+print(23 // 5, 23 % 5)
+minutes = 135
+print(minutes // 60, 'gio', minutes % 60, 'phut')
+print(10 % 2, 7 % 2)
+```
+
+:::ana
+Chia 23 cái kẹo cho 5 bạn, mỗi bạn được nhiều nhất bao nhiêu cái? `23 // 5` = 4 cái. Còn thừa lại mấy cái? `23 % 5` = 3 cái.
+
+**Khác ở chỗ:** chia kẹo thì ai cũng hiểu "thừa", còn `%` với số âm cho kết quả hơi lạ (ví dụ `-7 % 3` là `2`). Đề thi môn này gần như chỉ dùng số dương.
+:::
+
+:::err
+- Nghĩ `%` là "phần trăm". Trong Python `%` là **chia lấy dư**.
+- Nghĩ `9 / 2` ra `4` như Python 2 hay C. Trong Python 3 nó ra `4.5`. Muốn lấy phần nguyên thì dùng `//`.
+- Viết `2^3` để tính luỹ thừa. Trong Python phải viết `2 ** 3`.
+:::
+
+:::key
+`/` luôn ra float, `//` lấy phần nguyên, `%` lấy **số dư**, `**` là luỹ thừa. `n % 2 == 0` kiểm tra số chẵn.
+:::
+
+@concept prec | **Operator precedence**: thứ tự ưu tiên
+
+Khi một biểu thức có nhiều toán tử, Python cần biết làm phép nào trước. Quy tắc gọi là [[operator precedence|thứ tự ưu tiên toán tử]] (thứ tự ưu tiên), từ cao xuống thấp:
+
+1. **Parentheses** `()`: ngoặc luôn được tính trước.
+2. **Exponentiation** `**`: luỹ thừa.
+3. **Multiplication, division, remainder** `*`, `/`, `//`, `%`: ngang hàng nhau.
+4. **Addition, subtraction** `+`, `-`: ngang hàng nhau.
+5. Cùng mức thì tính **từ trái sang phải**. Riêng `**` thì ngược lại, tính **từ phải sang trái**.
+
+Mẹo nhớ: "**PEMDAS**" (Parentheses, Exponents, Multiplication/Division, Addition/Subtraction).
+
+:::ex
+**Tính `1 + 2 ** 3 / 4 * 5`, câu kinh điển của slide.**
+
+1. Không có ngoặc. Tìm `**` trước: `2 ** 3` = `8`. Biểu thức còn `1 + 8 / 4 * 5`.
+2. `/` và `*` ngang hàng, tính từ trái sang phải. `8 / 4` = `2.0` (phép `/` luôn ra float). Còn `1 + 2.0 * 5`.
+3. `2.0 * 5` = `10.0`. Còn `1 + 10.0`.
+4. `1 + 10.0` = **`11.0`**.
+
+Kết quả là `11.0`, không phải `11`, vì đã có một phép `/` ở giữa.
+:::
+
+```py run
+print(1 + 2 ** 3 / 4 * 5)
+print(2 ** 3 ** 2)
+print(7 % 3 * 2)
+print((1 + 2) * 3, 1 + 2 * 3)
+```
+
+Dòng 2 ra `512` chứ không phải `64`: vì `**` tính từ phải sang trái, nên `2 ** 3 ** 2` = `2 ** 9` = 512.
+
+:::ana
+Giống quy tắc "nhân chia trước, cộng trừ sau" bạn học hồi tiểu học. Ngoặc giống như dấu "ưu tiên" trên đơn hàng: có ngoặc thì làm phần đó trước, mặc kệ thứ tự còn lại.
+:::
+
+:::err
+- `1 + 2 * 3` là `7`, không phải `9`.
+- Quên rằng chỉ cần có một phép `/` là kết quả thành float (`11.0`).
+- Tính `2 ** 3 ** 2` từ trái sang phải ra 64. Đúng là 512.
+- Mẹo khi viết code thật: cứ **thêm ngoặc** cho rõ ràng. Ngoặc thừa không làm sai gì cả.
+:::
+
+:::key
+Ngoặc → `**` → `* / // %` → `+ -`. Cùng mức thì trái sang phải (trừ `**` là phải sang trái). `1 + 2 ** 3 / 4 * 5` = `11.0`.
+:::
+
+@concept type | **Type**: kiểu dữ liệu và chuyển đổi kiểu
+
+Mỗi giá trị trong Python đều có một [[type|kiểu dữ liệu]] (kiểu dữ liệu). Kiểu quyết định giá trị đó làm được gì. Ba kiểu cơ bản nhất:
+
+| Kiểu | Tên đầy đủ | Ví dụ | Ghi chú |
+|---|---|---|---|
+| `int` | [[integer|số nguyên]] (số nguyên) | `-14`, `0`, `100` | Không có phần thập phân |
+| `float` | [[floating point|số thực, dấu phẩy động]] (số thực) | `-2.5`, `0.0`, `98.6`, `14.0` | Có dấu chấm thập phân. `14.0` là float! |
+| `str` | string (chuỗi) | `'hello'`, `'123'` | Nằm trong dấu nháy. `'123'` là chuỗi, không phải số |
+
+Hàm `type()` cho biết kiểu của một giá trị.
+
+### Cùng toán tử, khác kiểu thì khác nghĩa
+
+```py run
+print(1 + 4)
+print('hello ' + 'there')
+print(type('hello'), type(1), type(1.0))
+print('hello ' + 1)
+```
+
+Với số, `+` là cộng. Với chuỗi, `+` là [[concatenate|nối chuỗi]] (nối). Nhưng **trộn chuỗi với số** thì Python không biết bạn muốn cộng hay nối, nên báo [[TypeError|lỗi sai kiểu dữ liệu]]: `can only concatenate str (not "int") to str`.
+
+### Chuyển đổi kiểu (type conversion)
+
+- Trộn `int` và `float` trong một phép tính: `int` được **tự động** chuyển thành `float`. Ví dụ `99 + 100.0` = `199.0`.
+- Chuyển thủ công bằng các hàm `int()`, `float()`, `str()`.
+
+```py run
+print(float(99) + 100)
+print(int(3.99))
+sval = '123'
+ival = int(sval)
+print(ival + 1)
+print(str(42) + ' tuoi')
+print(int('hello bob'))
+```
+
+`int(3.99)` ra `3`: nó **cắt bỏ** phần thập phân chứ không làm tròn. Còn `int('hello bob')` báo [[ValueError|lỗi giá trị không hợp lệ]] vì chuỗi đó không phải là chữ số.
+
+:::ex
+**Vì sao `'5' + 3` lỗi, còn `int('5') + 3` ra `8` và `'5' + str(3)` ra `'53'`?**
+
+1. `'5'` có dấu nháy nên là `str`, `3` là `int`. Trộn hai kiểu với `+` → `TypeError`.
+2. `int('5')` biến chuỗi `'5'` thành số `5`. Bây giờ là `5 + 3`, cùng kiểu số → cộng ra `8`.
+3. `str(3)` biến số `3` thành chuỗi `'3'`. Bây giờ là `'5' + '3'`, cùng kiểu chuỗi → nối ra `'53'`.
+
+Bài học: muốn tính toán thì chuyển hết về số, muốn ghép chữ thì chuyển hết về chuỗi.
+:::
+
+:::ana
+Kiểu dữ liệu giống đơn vị đo. Bạn cộng được 3 kg với 2 kg, nhưng "3 kg + 2 mét" thì vô nghĩa, nên Python từ chối thay vì đoán bừa. Chuyển kiểu giống đổi đơn vị trước khi cộng.
+
+**Khác ở chỗ:** int và float giống kg với gam, Python tự đổi giùm bạn. Còn số với chuỗi thì khác hẳn bản chất, bạn phải tự đổi.
+:::
+
+:::err
+- Nghĩ `'123'` là số. Có dấu nháy là **chuỗi**.
+- Nghĩ `14.0` là int. Có dấu chấm là **float**.
+- Nghĩ `int(3.99)` ra `4`. Nó **cắt** phần thập phân, ra `3`.
+- Nghĩ `10 / 2` ra `5`. Trong Python 3 nó ra `5.0` (float).
+- `int('3.5')` báo **ValueError**, phải dùng `float('3.5')`.
+:::
+
+:::key
+Ba kiểu chính: `int`, `float`, `str`. Trộn số với chuỗi → **TypeError**. Chuỗi không phải số mà ép `int()` → **ValueError**. `int(3.99)` = `3`. `/` luôn ra float.
+:::
+
+@concept input | **input()**: nhận dữ liệu từ người dùng
+
+Hàm [[input()|hàm nhận dữ liệu bàn phím]] dừng chương trình lại, chờ người dùng gõ gì đó rồi nhấn Enter, sau đó trả về thứ họ gõ. Chuỗi bạn đặt trong ngoặc là lời nhắc ([[prompt|lời nhắc nhập liệu]]) hiện ra cho người dùng.
+
+Điều quan trọng nhất: **`input()` luôn trả về một string**, kể cả khi người dùng gõ số.
+
+```py run in="Ryan|0"
+nam = input('Who are you? ')
+print('Welcome', nam)
+
+inp = input('Europe floor? ')
+usf = int(inp) + 1
+print('US floor', usf)
+```
+
+Khung trên giả lập người dùng gõ `Ryan` rồi `0`. Ở châu Âu, tầng trệt là tầng 0, còn ở Mỹ tầng trệt là tầng 1, nên phải cộng thêm 1. Nhưng `inp` là chuỗi `'0'`, nên phải `int(inp)` trước rồi mới cộng được.
+
+:::ex
+**Viết chương trình tính lương: nhập số giờ và lương mỗi giờ, in ra tổng lương.**
+
+1. Nhập số giờ: `input('Enter Hours: ')` trả về chuỗi, ví dụ `'35'`. Dùng `float()` vì số giờ có thể lẻ như 37.5.
+2. Nhập lương mỗi giờ tương tự, cũng dùng `float()`.
+3. Nhân hai số rồi in ra.
+
+```py run in="35|2.75"
+hours = float(input('Enter Hours: '))
+rate = float(input('Enter Rate: '))
+pay = hours * rate
+print('Pay:', pay)
+```
+
+Với 35 giờ và 2.75/giờ thì output là `Pay: 96.25`. Nếu quên `float()`, phép `'35' * '2.75'` sẽ báo `TypeError`.
+:::
+
+:::book
+Sách khuyên viết lời nhắc rõ ràng và kết thúc bằng một dấu cách, để chữ người dùng gõ không dính vào lời nhắc: `input("Please enter your name: ")`. Sách cũng dùng `%` với input để kiểm tra chẵn lẻ:
+
+```py run in="7"
+number = input("Enter a number, and I'll tell you if it's even or odd: ")
+number = int(number)
+if number % 2 == 0:
+    print(f"The number {number} is even.")
+else:
+    print(f"The number {number} is odd.")
+```
+:::
+
+:::ana
+`input()` giống người thu ngân hỏi "Anh/chị tên gì?" rồi ghi câu trả lời lên giấy. Dù bạn trả lời "35" thì trên giấy vẫn là **chữ** "35". Muốn đem đi tính tiền thì phải đọc chữ đó thành con số trước, đó chính là việc của `int()` hoặc `float()`.
+:::
+
+:::err
+- Quên `int()`/`float()` rồi đem kết quả của `input()` đi tính: **TypeError**.
+- Dùng `int()` khi người dùng có thể gõ số lẻ như `2.75`: **ValueError**. An toàn hơn là dùng `float()`.
+- Người dùng gõ chữ thay vì số → `int()` báo ValueError. Cách xử lý là `try/except` ở [bài 3](#l03-try).
+:::
+
+:::key
+`input()` **luôn trả về str**. Muốn tính toán phải bọc `int(input(...))` hoặc `float(input(...))`.
+:::
+
+@concept print | **print()**, **f-string** và **comments**
+
+### print() in nhiều thứ cùng lúc
+
+`print()` nhận nhiều giá trị cách nhau bởi dấu phẩy, và tự chèn **một dấu cách** giữa chúng. Nó in được cả số lẫn chuỗi mà không cần chuyển kiểu.
+
+```py run
+pay = 96.25
+print('Pay:', pay)
+print('A', 'B', 'C')
+print('Pay: ' + str(pay))
+```
+
+Dòng 2 dùng dấu phẩy nên không cần `str()`. Dòng 4 dùng `+` để nối nên **bắt buộc** phải `str(pay)`.
+
+### f-string: chèn biến vào giữa câu
+
+:::book
+Sách Python Crash Course dùng [[f-string|chuỗi định dạng]] rất nhiều. Đặt chữ `f` ngay trước dấu nháy mở, rồi đặt tên biến trong cặp ngoặc nhọn `{}`. Python sẽ thay `{tên_biến}` bằng giá trị của biến đó. Chữ "f" là viết tắt của *format*.
+:::
+
+```py run
+first_name = "ada"
+last_name = "lovelace"
+full_name = f"{first_name} {last_name}"
+print(f"Hello, {full_name.title()}!")
+hours = 35
+rate = 2.75
+print(f"Pay for {hours} hours: {hours * rate}")
+```
+
+Trong `{}` bạn có thể đặt cả một biểu thức, như `{hours * rate}`. Slide bài 11 và 12 dùng f-string rất nhiều, ví dụ `print(f"{self.ten}: {self.diem}")`, nên bạn cần đọc hiểu được. `title()` viết hoa chữ cái đầu mỗi từ, bạn sẽ học ở [bài 6](#l06-methods).
+
+### Comments: ghi chú cho người đọc
+
+Mọi thứ sau dấu `#` trên một dòng đều bị Python **bỏ qua**. [[Comment|chú thích]] (chú thích) dùng để:
+
+- Giải thích đoạn code làm gì.
+- Ghi tên tác giả, ngày viết.
+- **Tạm tắt** một dòng code khi đang tìm lỗi, mà không cần xoá nó.
+
+```py run
+# Tính lương
+hours = 35        # số giờ làm
+# print('dòng này không chạy')
+print(hours)
+```
+
+:::err
+- `print('Pay: ' + 96.25)`: **TypeError**. Dùng dấu phẩy, `str()`, hoặc f-string.
+- Quên chữ `f` trước f-string: `"Hello {name}"` sẽ in nguyên văn `{name}`.
+:::
+
+:::key
+`print(a, b)` tự chèn dấu cách và in được mọi kiểu. f-string: `f"Xin chào {ten}"`. `#` bắt đầu một comment, Python bỏ qua phần sau nó.
+:::
+
+@section sum | Tóm tắt bài
+
+- **Variable**: tên dán lên một giá trị trong bộ nhớ, gán đè được. Tên: chữ/`_` đầu, chỉ chữ/số/`_`, phân biệt hoa thường.
+- **Assignment** `=`: tính vế phải trước bằng giá trị hiện tại rồi mới cất vào vế trái. `x = x + 1` là tăng 1.
+- Toán tử: `+ - * / // % **`. `/` luôn ra float, `%` là số dư, `**` là luỹ thừa.
+- **Precedence**: ngoặc → `**` → `* / // %` → `+ -`, cùng mức trái sang phải (trừ `**`).
+- **Type**: `int`, `float`, `str`. Trộn số với chuỗi → TypeError. Ép chuỗi không phải số → ValueError. `int(3.99)` = 3.
+- `input()` **luôn trả về str**, phải `int()`/`float()` trước khi tính.
+- `print()` với dấu phẩy, f-string `f"...{x}..."`, comment bắt đầu bằng `#`.
+
+@check
+?? `type(1.0)` trả về gì? `print(9 / 2)` và `print(9 // 2)` in ra gì?
+=> `<class 'float'>`. `9 / 2` in `4.5`, còn `9 // 2` in `4`.
+?? Tên nào hợp lệ: `2spam`, `_speed`, `var.12`, `Spam`?
+=> Chỉ `_speed` và `Spam`. `2spam` bắt đầu bằng số, `var.12` có dấu chấm.
+?? `1 + 2 ** 3 / 4 * 5` bằng mấy? Vì sao `int(input())` lại cần `int`?
+=> `11.0`. Vì `input()` luôn trả về chuỗi, phải chuyển sang số mới tính toán được.

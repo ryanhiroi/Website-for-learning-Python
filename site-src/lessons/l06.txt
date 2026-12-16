@@ -1,0 +1,402 @@
+@section big | Bài này nói về gì?
+
+Phần lớn dữ liệu ngoài đời là chữ: tên người, email, tin nhắn, từng dòng trong một file log. Muốn xử lý chúng, bạn phải biết "mổ xẻ" một chuỗi: lấy ký tự thứ mấy, cắt một đoạn, tìm vị trí một chữ, thay chữ này bằng chữ kia.
+
+Bài này dạy tất cả những thao tác đó. Hai ý lớn bạn phải nhớ: chỉ số **bắt đầu từ 0**, và chuỗi là **immutable** (không sửa được tại chỗ), nên mọi method của chuỗi đều trả về một **chuỗi mới**. Cuối bài, bạn sẽ dùng `find()` và slicing để lấy tên miền ra khỏi một dòng email, kỹ năng nền cho bài Regex và Files.
+
+@section pre | Kiến thức cần có trước
+
+- Kiểu `str`, nối chuỗi bằng `+`, `int()`/`float()` ([bài 2, type](#l02-type)).
+- Vòng lặp `while`, `for` và mẫu đếm ([bài 5](#l05-idioms)).
+- Toán tử `in` và so sánh `==`, `<` ([bài 3](#l03-logic)).
+
+@concept str | Kiểu **string**: chuỗi ký tự
+
+[[String|chuỗi]] (chuỗi) là một **dãy các ký tự** ([[character|ký tự]]), viết trong dấu nháy đơn `'...'` hoặc nháy kép `"..."`.
+
+```py run
+str1 = "Hello"
+str2 = 'there'
+bob = str1 + str2
+print(bob)
+str3 = '123'
+print(int(str3) + 1)
+print(type(str3))
+```
+
+- `+` **nối** hai chuỗi, không tự chèn dấu cách: `'Hello' + 'there'` ra `'Hellothere'`.
+- Chuỗi chứa chữ số vẫn là **chuỗi**. `'123' + 1` báo TypeError; phải `int('123')` trước.
+
+### Nháy đơn hay nháy kép?
+
+:::book
+Sách Python Crash Course chỉ ra một lỗi cú pháp hay gặp: chuỗi có dấu nháy đơn (apostrophe) bên trong.
+
+```py run
+message = "One of Python's strengths is its diverse community."
+print(message)
+```
+
+Nếu viết `'One of Python's strengths...'` bằng nháy đơn, Python tưởng chuỗi kết thúc ở chữ `Python` và báo **SyntaxError**. Cách sửa: dùng nháy kép bên ngoài khi bên trong có nháy đơn, và ngược lại.
+:::
+
+### Toán tử `in`
+
+`in` hỏi một chuỗi con có nằm trong chuỗi lớn không, trả về `True`/`False`:
+
+```py run
+fruit = 'banana'
+print('n' in fruit, 'm' in fruit, 'nan' in fruit)
+if 'a' in fruit:
+    print('Found it!')
+```
+
+### Unicode
+
+Trong Python 3, **mọi chuỗi đều là Unicode**, nên bạn viết tiếng Việt có dấu, chữ Nhật hay emoji đều được. Python 2 cũ thì tách riêng `str` và `unicode`, nhưng chuyện đó không còn nữa.
+
+:::err
+- `'Hello' + 'there'` ra `'Hellothere'` (không có dấu cách). Muốn có dấu cách phải tự thêm: `'Hello' + ' ' + 'there'`.
+- Chuỗi chứa nháy cùng loại với nháy bọc ngoài → SyntaxError.
+:::
+
+:::key
+String = dãy ký tự trong nháy. `+` nối (không tự chèn dấu cách), `in` kiểm tra chuỗi con. `'123'` là chuỗi, không phải số.
+:::
+
+@concept index | **Indexing** và **len()**: lấy từng ký tự
+
+Mỗi ký tự trong chuỗi có một vị trí gọi là [[index|chỉ số]] (chỉ số), viết trong ngoặc vuông. Chỉ số **bắt đầu từ 0**.
+
+```text
+ b   a   n   a   n   a
+ 0   1   2   3   4   5      ← chỉ số dương
+-6  -5  -4  -3  -2  -1      ← chỉ số âm
+```
+
+```py run
+fruit = 'banana'
+print(fruit[0], fruit[1])
+x = 3
+print(fruit[x - 1])
+print(len(fruit))
+print(fruit[len(fruit) - 1], fruit[-1])
+```
+
+- `fruit[1]` là `'a'`, không phải `'b'`, vì đếm từ 0.
+- Chỉ số có thể là một biểu thức: `fruit[x - 1]` = `fruit[2]` = `'n'`.
+- `len(fruit)` trả về **độ dài** = 6. Vì đếm từ 0, ký tự cuối có chỉ số `len - 1` = 5.
+- Chỉ số âm đếm từ cuối lên: `fruit[-1]` là ký tự cuối.
+
+Dùng chỉ số vượt quá giới hạn sẽ báo [[IndexError|lỗi chỉ số vượt giới hạn]]:
+
+```py run
+fruit = 'banana'
+print(fruit[6])
+```
+
+:::ana
+Chỉ số giống số tầng ở châu Âu: tầng trệt là tầng **0**, lên một tầng là tầng 1. Một toà nhà 6 tầng thì tầng cao nhất là tầng 5. Bạn hỏi tầng 6 thì người ta bảo "không có tầng đó" (IndexError).
+:::
+
+:::err
+- Nghĩ ký tự đầu là `s[1]`. Đúng là `s[0]`.
+- Lấy ký tự cuối bằng `s[len(s)]` → IndexError. Đúng là `s[len(s) - 1]` hoặc `s[-1]`.
+:::
+
+:::key
+Chỉ số từ **0** đến `len(s) - 1`; `s[-1]` là ký tự cuối. Vượt giới hạn → **IndexError**.
+:::
+
+@concept loop | Duyệt chuỗi bằng vòng lặp
+
+Có hai cách đi qua từng ký tự của chuỗi.
+
+**Cách 1: while + chỉ số** (bạn tự quản lý chỉ số):
+
+```py run
+fruit = 'banana'
+index = 0
+while index < len(fruit):
+    letter = fruit[index]
+    print(index, letter)
+    index = index + 1
+```
+
+**Cách 2: for** (gọn hơn nhiều, Python tự lấy từng ký tự):
+
+```py run
+for letter in 'banana':
+    print(letter)
+```
+
+`for` an toàn hơn vì bạn không thể lỡ quên `index = index + 1` hay viết sai điều kiện `<` thành `<=`.
+
+:::ex
+**Đếm số chữ `a` trong `'banana'`**, kết hợp duyệt chuỗi với mẫu đếm ở bài 5.
+
+```py run
+word = 'banana'
+count = 0
+for letter in word:
+    if letter == 'a':
+        count = count + 1
+print(count)
+```
+
+1. Khởi tạo `count = 0` **trước** vòng lặp.
+2. Mỗi ký tự: nếu là `'a'` thì tăng `count`.
+3. Sau vòng lặp in `count` = `3`.
+:::
+
+:::err
+- Dùng `while index <= len(fruit):` (có dấu `=`) → vòng cuối lấy `fruit[6]` và báo IndexError.
+:::
+
+:::key
+`for ch in s:` duyệt từng ký tự. Muốn có cả chỉ số thì dùng `while i < len(s):` (dấu `<`, không phải `<=`).
+:::
+
+@concept slice | **Slicing**: cắt một đoạn chuỗi
+
+[[Slicing|cắt lát]] (cắt chuỗi) lấy một đoạn liên tiếp bằng cú pháp `s[start:end]`. Quy tắc vàng: số thứ hai là "**đến nhưng không bao gồm**" (up to but not including).
+
+```text
+ M  o  n  t  y     P  y  t  h  o  n
+ 0  1  2  3  4  5  6  7  8  9 10 11
+```
+
+```py run
+s = 'Monty Python'
+print(s[0:4])
+print(s[6:7])
+print(s[6:20])
+print(s[:2])
+print(s[8:])
+print(s[:])
+```
+
+| Biểu thức | Lấy chỉ số | Kết quả | Giải thích |
+|---|---|---|---|
+| `s[0:4]` | 0, 1, 2, 3 | `'Mont'` | Dừng **trước** 4 |
+| `s[6:7]` | 6 | `'P'` | Chỉ một ký tự |
+| `s[6:20]` | 6 đến 11 | `'Python'` | Vượt quá thì dừng ở cuối, **không lỗi** |
+| `s[:2]` | 0, 1 | `'Mo'` | Bỏ số đầu = từ đầu chuỗi |
+| `s[8:]` | 8 đến 11 | `'thon'` | Bỏ số cuối = đến hết chuỗi |
+| `s[:]` | tất cả | `'Monty Python'` | Bản sao cả chuỗi |
+
+Mẹo tính nhanh: `s[a:b]` lấy đúng **b - a** ký tự. `s[0:4]` lấy 4 ký tự.
+
+:::ana
+Slicing giống cắt bánh mì bằng hai nhát dao. Số `start` là vị trí nhát dao đầu, số `end` là vị trí nhát dao sau. Bạn lấy phần **giữa** hai nhát. Nhát dao đặt ở vạch số 4 nghĩa là cắt **trước** ký tự số 4, nên ký tự số 4 không thuộc miếng bánh.
+
+**Khác ở chỗ:** bánh mì thật thì cắt quá đầu bánh là cắt vào không khí, còn Python đơn giản là dừng ở cuối chuỗi, không báo lỗi.
+:::
+
+:::err
+- Nghĩ `s[0:4]` lấy cả ký tự số 4. Không, chỉ lấy 0 đến 3.
+- Nghĩ `s[6:20]` sẽ lỗi. **Slice không bao giờ báo IndexError**, chỉ **index** mới báo.
+:::
+
+:::key
+`s[a:b]` lấy từ `a` đến `b - 1` (b - a ký tự). Bỏ `a` = từ đầu, bỏ `b` = đến hết. Slice vượt giới hạn **không lỗi**, index vượt giới hạn thì lỗi.
+:::
+
+@concept immut | **Immutable**: chuỗi không sửa được tại chỗ
+
+Chuỗi là [[immutable|không thay đổi được]] (bất biến): một khi đã tạo, bạn **không thể** sửa một ký tự bên trong nó.
+
+```py run
+greet = 'Hello world!'
+greet[0] = 'J'
+```
+
+Muốn "sửa", bạn phải **tạo một chuỗi mới** rồi gán lại:
+
+```py run
+greet = 'Hello world!'
+new_greet = 'J' + greet[1:]
+print(new_greet)
+print(greet)
+```
+
+Đây là lý do mọi method của chuỗi (phần tiếp theo) đều **trả về chuỗi mới** chứ không sửa chuỗi gốc.
+
+:::ana
+Chuỗi giống chữ khắc trên bia đá: muốn đổi chữ thì không thể tẩy, phải khắc một tấm bia mới. List ở [bài 8](#l08-mut) thì giống bảng trắng: xoá một chữ rồi viết lại ngay tại chỗ được.
+:::
+
+:::err
+- `s[0] = 'b'` → **TypeError: 'str' object does not support item assignment**.
+:::
+
+:::key
+Chuỗi **immutable**: không gán `s[i] = ...` được. Muốn đổi thì tạo chuỗi mới (nối, slice, method) rồi gán lại.
+:::
+
+@concept methods | **String methods**: thư viện xử lý chuỗi
+
+[[Method|phương thức]] (method) là một hàm "gắn" vào một đối tượng, gọi bằng dấu chấm: `bien.ten_method()`. Chuỗi có rất nhiều method; gõ `dir('abc')` để xem hết.
+
+**Quy tắc quan trọng nhất:** method của chuỗi **không sửa chuỗi gốc**, mà trả về **chuỗi mới**. Muốn giữ kết quả thì phải gán lại.
+
+```py run
+greet = 'Hello Bob'
+zap = greet.lower()
+print(zap)
+print(greet)
+greet = greet.upper()
+print(greet)
+```
+
+### Bảng method cần nhớ
+
+| Method | Tác dụng | Ví dụ | Kết quả |
+|---|---|---|---|
+| `upper()` / `lower()` | Chuyển hoa / thường | `'Hi'.upper()` | `'HI'` |
+| `capitalize()` | Hoa chữ cái đầu chuỗi | `'hello bob'.capitalize()` | `'Hello bob'` |
+| `title()` | Hoa chữ cái đầu **mỗi từ** | `'ada lovelace'.title()` | `'Ada Lovelace'` |
+| `find(sub)` | Vị trí xuất hiện **đầu tiên**; không thấy trả **-1** | `'banana'.find('na')` | `2` |
+| `replace(old, new)` | Thay **tất cả** lần xuất hiện | `'Hello Bob'.replace('o', 'X')` | `'HellX BXb'` |
+| `strip()` | Bỏ khoảng trắng **hai đầu** | `'  hi  '.strip()` | `'hi'` |
+| `lstrip()` / `rstrip()` | Bỏ khoảng trắng bên trái / phải | `'  hi  '.rstrip()` | `'  hi'` |
+| `startswith(p)` | Có bắt đầu bằng `p`? | `'Please'.startswith('P')` | `True` |
+| `endswith(p)` | Có kết thúc bằng `p`? | `'a.txt'.endswith('.txt')` | `True` |
+| `center(w)` | Căn giữa trong độ rộng `w` | `'hi'.center(6)` | `'  hi  '` |
+| `count(sub)` | Đếm số lần xuất hiện | `'banana'.count('a')` | `3` |
+
+```py run
+print('banana'.find('na'), 'banana'.find('z'))
+print('Hello Bob'.replace('Bob', 'Jane'))
+print('Hello Bob'.replace('o', 'X'))
+print(repr('   Hello Bob  '.strip()))
+line = 'Please have a nice day'
+print(line.startswith('Please'), line.startswith('p'))
+print(line.lower().startswith('p'))
+```
+
+`startswith('p')` là `False` vì phân biệt hoa thường. Mẹo: muốn tìm không phân biệt hoa thường, hãy `lower()` trước rồi mới tìm, như dòng cuối.
+
+[[Whitespace|khoảng trắng]] (khoảng trắng) gồm dấu cách, tab `\t` và ký tự xuống dòng `\n`. Các method `strip` bỏ **tất cả** những thứ đó, nên `rstrip()` rất hay dùng để bỏ `\n` cuối mỗi dòng đọc từ file ([bài 13](#l13-rstrip)).
+
+:::book
+Sách Python Crash Course bổ sung:
+
+- `\t` chèn một tab, `\n` xuống dòng: `print("Languages:\n\tPython\n\tC")`.
+- `removeprefix()` và `removesuffix()` bỏ một tiền tố / hậu tố cố định, ví dụ `'https://nostarch.com'.removeprefix('https://')` ra `'nostarch.com'`. Cũng như mọi method khác, chuỗi gốc không đổi.
+- Có thể **nối chuỗi method** (method chaining): `name.strip().title()` chạy `strip()` trước rồi `title()` trên kết quả.
+:::
+
+```py run
+print("Languages:\n\tPython\n\tC\n\tJavaScript")
+url = 'https://nostarch.com'
+print(url.removeprefix('https://'))
+print('  ada lovelace '.strip().title())
+```
+
+:::ana
+Method của chuỗi giống máy photocopy có chức năng chỉnh sửa: bạn đưa bản gốc vào, máy in ra **bản sao** đã viết hoa hoặc đã thay chữ, còn bản gốc vẫn y nguyên trong tay bạn. Muốn dùng bản mới thì phải cầm bản mới lên (gán lại).
+:::
+
+:::err
+- Tưởng `s.upper()` sửa `s`. Phải gán lại: `s = s.upper()`.
+- Quên `find()` trả **-1** khi không tìm thấy, không phải `None` và cũng không báo lỗi.
+- Tưởng `replace` chỉ thay lần đầu. Nó thay **tất cả**.
+- Quên dấu ngoặc: `s.upper` (không có `()`) không gọi method.
+:::
+
+:::key
+Method trả về **chuỗi mới**, phải gán lại mới giữ được. `find()` không thấy → `-1`. `replace()` thay hết. `strip()` bỏ khoảng trắng (cả `\n`) hai đầu.
+:::
+
+@concept compare | So sánh chuỗi
+
+`==`, `<`, `>` dùng được với chuỗi. `<` và `>` so theo thứ tự bảng chữ cái (từ điển):
+
+```py run
+word = 'apple'
+if word == 'banana':
+    print('All right, bananas.')
+if word < 'banana':
+    print(word + ', comes before banana.')
+elif word > 'banana':
+    print(word + ', comes after banana.')
+print('Pineapple' < 'banana')
+```
+
+Lưu ý: mọi chữ **hoa** đứng trước mọi chữ **thường** trong bảng mã, nên `'Pineapple' < 'banana'` là `True`. Muốn so cho đúng nghĩa từ điển thì `lower()` cả hai trước.
+
+:::key
+`==` so bằng (phân biệt hoa thường). `<`, `>` so theo bảng chữ cái; chữ hoa đứng trước chữ thường.
+:::
+
+@concept parse | **Parsing và extracting**: tách dữ liệu bằng find và slice
+
+[[Parsing|phân tích cú pháp, tách dữ liệu]] (tách dữ liệu) là việc lấy ra một phần thông tin cần thiết từ một chuỗi lớn. Ví dụ kinh điển của slide: lấy tên miền (host) từ một dòng email.
+
+`find()` có tham số thứ hai, là **vị trí bắt đầu tìm**: `s.find(sub, start)`.
+
+```py run
+data = 'From stephen.marquard@uct.ac.za Sat Jan  5 09:14:16 2008'
+atpos = data.find('@')
+print(atpos)
+sppos = data.find(' ', atpos)
+print(sppos)
+host = data[atpos + 1 : sppos]
+print(host)
+```
+
+:::ex
+**Lấy `uct.ac.za` từ dòng email, từng bước.**
+
+1. Tìm vị trí `@`: `data.find('@')` = `21`.
+2. Tìm dấu cách **đầu tiên sau `@`**: `data.find(' ', atpos)` = `31`. Nếu không có tham số thứ hai, `find(' ')` sẽ trả về dấu cách ngay sau chữ `From` (vị trí 4), sai.
+3. Host nằm **sau** `@` và **trước** dấu cách, nên cắt `data[atpos + 1 : sppos]` = `data[22:31]`. Dùng `atpos + 1` để không lấy dấu `@`; dừng ở `sppos` thì dấu cách tự động không được lấy (nhờ quy tắc "không bao gồm").
+:::
+
+### Bài mẫu thứ hai: lấy số từ dòng X-DSPAM
+
+```py run
+text = 'X-DSPAM-Confidence:    0.8475'
+pos = text.find(':')
+piece = text[pos + 1:]
+value = float(piece.strip())
+print(value, value + 1)
+```
+
+Cắt mọi thứ sau dấu `:`, `strip()` bỏ các dấu cách thừa, rồi `float()` để thành số. Mẫu này xuất hiện lại ở [bài 13 (Files)](#l13-search). Ở [bài 7](#l07-host) và [bài 8](#l08-double) bạn sẽ thấy hai cách khác để làm cùng việc: regex và double split.
+
+:::err
+- Quên `+ 1` sau `atpos` → lấy luôn dấu `@`.
+- Quên tham số thứ hai của `find` → tìm nhầm dấu cách phía trước.
+- Quên `strip()` hoặc `float()` → không tính toán được.
+:::
+
+:::key
+`s.find(sub, start)` tìm từ vị trí `start`. Mẫu tách: tìm hai vị trí mốc, rồi `s[mốc1 + 1 : mốc2]`.
+:::
+
+@section cmp | So sánh index và slice
+
+| | Index `s[i]` | Slice `s[a:b]` |
+|---|---|---|
+| Lấy được | **Một** ký tự | Một **đoạn** (có thể rỗng) |
+| Vượt giới hạn | **IndexError** | **Không lỗi**, dừng ở cuối |
+| Ví dụ với `'banana'` | `s[1]` → `'a'` | `s[1:3]` → `'an'` |
+
+@section sum | Tóm tắt bài
+
+- String là dãy ký tự, chỉ số từ **0** đến `len - 1`; `s[-1]` là ký tự cuối.
+- Duyệt bằng `for ch in s:` hoặc `while i < len(s):`.
+- `s[a:b]` lấy từ a đến b - 1; slice không bao giờ lỗi.
+- String **immutable**: method trả chuỗi mới, phải gán lại. `s[0] = 'x'` → TypeError.
+- Method chính: `upper lower title capitalize find replace strip lstrip rstrip startswith endswith`. `find` không thấy trả `-1`.
+- Parsing: `find` (có tham số start) + slicing để tách dữ liệu.
+
+@check
+?? `len('banana')` bằng mấy? Chỉ số của ký tự cuối là mấy?
+=> `6`; chỉ số cuối là `5`.
+?? `'Hello'[1:3]` ra gì? `'banana'.find('na', 3)` ra gì?
+=> `'el'` (chỉ số 1 và 2). `find('na', 3)` tìm từ vị trí 3 trở đi nên ra `4`.
+?? Sau `greet.lower()`, biến `greet` có thay đổi không?
+=> Không. Chuỗi immutable, method trả về chuỗi mới; phải viết `greet = greet.lower()` mới lưu được.

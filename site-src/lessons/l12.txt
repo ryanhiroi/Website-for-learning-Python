@@ -1,0 +1,571 @@
+@section big | Bài này nói về gì?
+
+Ở bài 11, mỗi class đứng riêng lẻ. Chương trình thật thì khác: khách sạn **giữ** danh sách chó, tiệm sơn **sơn** chiếc xe, chiếc xe **có** động cơ bên trong. Bài này dạy cách mô tả **quan hệ giữa các class** ở ba mức: **association** (uses-a), **aggregation** (has-a) và **composition** (part-of).
+
+Nửa sau của bài là kế thừa nâng cao (override, multiple inheritance) và **encapsulation**: ẩn attribute đi để người dùng không sửa bậy, rồi cho họ truy cập có kiểm soát qua `property()` và `@property`. Bài này là slide riêng của môn (không thuộc py4e). **Bảng phân biệt ba quan hệ gần như chắc chắn ra thi.**
+
+@section pre | Kiến thức cần có trước
+
+- Class, object, `__init__`, `self`, attribute, method ([bài 11](#l11-defs)).
+- Kế thừa cơ bản và `super().__init__()` ([bài 11](#l11-inherit)).
+- List và `append`, `remove`, vòng `for` ([bài 8](#l08-methods)).
+
+@concept self | Nhìn lại từ khoá **self**
+
+Khi một method được gọi trên một object, Python **tự động truyền object đó** vào tham số đầu tiên của method. Nếu định nghĩa method mà không chừa chỗ cho tham số này, chương trình **báo lỗi**.
+
+Theo quy ước, tham số đầu tiên tên là `self`. Nhưng `self` **chỉ là quy ước**, không phải từ khoá: đặt tên khác vẫn chạy.
+
+```py run
+class Dog:
+    def __init__(dog):
+        dog.weight = 12
+        dog.age = 4
+        dog.name = "Lucky"
+
+    def get_dog_name(dog):
+        print(f"Dog's name: {dog.name}")
+
+Dog().get_dog_name()
+```
+
+Code trên chạy y như khi dùng `self`. Tuy vậy, **hãy luôn dùng `self`** cho đúng chuẩn, để người khác đọc là hiểu ngay.
+
+:::key
+Tham số đầu của method nhận object đang gọi; tên `self` là **quy ước**, không bắt buộc, nhưng luôn nên dùng.
+:::
+
+@concept assoc | **Association**, **aggregation**, **composition**
+
+[[Association|quan hệ liên kết]] (quan hệ liên kết, khẩu quyết **"uses-a"**) là thuật ngữ **chung nhất** cho việc hai class liên hệ với nhau. Có hai kiểu:
+
+- [[Unidirectional|một chiều]] (một chiều): class A biết và dùng class B, còn B không biết A.
+- [[Bidirectional|hai chiều]] (hai chiều): hai class biết nhau và tương tác qua lại.
+
+Hai dạng cụ thể hơn của association:
+
+### Aggregation: "has-a"
+
+[[Aggregation|quan hệ tập hợp, has-a]]:
+
+- Quan hệ **"has-a"** (có một), **yếu hơn** association.
+- **Một chiều** (unidirectional).
+- Ví dụ: một **lớp học có nhiều sinh viên**, nhưng một sinh viên không thể ở nhiều lớp cùng lúc.
+- Hai class **độc lập**: nếu một class biến mất, class kia **vẫn hoạt động** (lớp học giải tán thì sinh viên vẫn là sinh viên).
+
+### Composition: "part-of"
+
+[[Composition|quan hệ hợp thành, part-of]]:
+
+- Quan hệ **"part-of"** (là một phần của), **mạnh hơn nhiều** so với association.
+- **Hai chiều** (bidirectional): hai class biết và tương tác với nhau.
+- Ví dụ: **động cơ** là một phần **bên trong** chiếc xe.
+- Hai class **phụ thuộc**: nếu một class biến mất, class kia **trở nên vô dụng** (xe không có động cơ thì không chạy; động cơ tháo ra khỏi xe cũng chẳng để làm gì).
+
+Lưu ý: trên slide, trang "Composition" mở đầu bằng chữ "Aggregation is a part-of relationship…". Đó là **lỗi đánh máy** của slide; định nghĩa đó là của Composition. Hãy nhớ theo bảng dưới.
+
+| | Association | Aggregation | Composition |
+|---|---|---|---|
+| Khẩu quyết | **uses-a** | **has-a** | **part-of** |
+| Độ chặt | Chung nhất | Yếu | **Mạnh nhất** |
+| Chiều | Một hoặc hai chiều | **Một chiều** | **Hai chiều** |
+| Phụ thuộc | (tuỳ trường hợp) | **Độc lập**: mất một cái, cái kia vẫn chạy | **Phụ thuộc**: mất một cái, cái kia vô dụng |
+| Ví dụ | Hai class bất kỳ liên hệ nhau | Lớp học – sinh viên | Xe – động cơ |
+
+### Composition trong code
+
+Cách viết composition điển hình: class "toàn thể" **tự tạo** object "bộ phận" trong `__init__` của nó.
+
+```py run
+class Engine:
+    def __init__(self, horsepower):
+        self.horsepower = horsepower
+
+    def start(self):
+        return f"Engine {self.horsepower}hp started"
+
+class Car:
+    def __init__(self, plate, horsepower):
+        self.plate = plate
+        self.engine = Engine(horsepower)
+
+    def drive(self):
+        print(self.engine.start(), "- car", self.plate, "is moving")
+
+Car("ABC-123", 150).drive()
+```
+
+`Engine` được tạo **bên trong** `Car` và chỉ sống cùng chiếc xe đó: một ví dụ của part-of.
+
+:::book
+Sách Python Crash Course có ví dụ cùng ý tưởng (sách gọi là "instances as attributes"): khi class `ElectricCar` có quá nhiều chi tiết về pin, tách chúng ra thành class `Battery` riêng, rồi trong `ElectricCar.__init__` viết `self.battery = Battery()`. Gọi `my_leaf.battery.describe_battery()` để đi từ xe vào pin. Theo cách phân loại của môn, đây là **composition**: pin là một phần của chiếc xe.
+:::
+
+:::ana
+- **Aggregation**: đội bóng **có** các cầu thủ. Đội giải tán thì cầu thủ vẫn đá cho đội khác được.
+- **Composition**: ngôi nhà **gồm** các căn phòng. Phá nhà thì các căn phòng cũng không còn tồn tại riêng được.
+
+**Khác ở chỗ:** đời thực không phải lúc nào cũng rạch ròi như vậy; trong bài thi, hãy bám đúng tiêu chí của bảng: chiều quan hệ và sự phụ thuộc.
+:::
+
+:::err
+- Lẫn ba khẩu quyết: **uses-a** (association), **has-a** (aggregation), **part-of** (composition).
+- Nhớ nhầm chiều: aggregation **một chiều, độc lập**; composition **hai chiều, phụ thuộc**.
+- Tin theo dòng đánh máy sai trên slide ("Aggregation is a part-of relationship").
+:::
+
+:::key
+Association = uses-a (chung nhất). Aggregation = has-a, một chiều, độc lập (lớp học – sinh viên). Composition = part-of, hai chiều, phụ thuộc, mạnh nhất (xe – động cơ).
+:::
+
+@concept perm | **Permanent association**: lưu giữ thông tin
+
+[[Permanent association|liên kết lâu dài]] xảy ra khi một class **lưu giữ** thông tin của class kia (thường trong một attribute) để dùng về sau.
+
+```py run
+class Dog:
+    def __init__(self, name, birth_year, sound="Woof woof"):
+        self.name = name
+        self.birth_year = birth_year
+        self.sound = sound
+
+    def bark(self, times):
+        for i in range(times):
+            print(self.name + " barks: " + self.sound)
+        return
+
+class Hotel:
+    def __init__(self):
+        self.dogs = []
+
+    def dog_checkin(self, dog):
+        self.dogs.append(dog)
+        print(dog.name + " checked in")
+        return
+
+    def dog_checkout(self, dog):
+        self.dogs.remove(dog)
+        print(dog.name + " checked out")
+        return
+
+    def greet_dogs(self):
+        for dog in self.dogs:
+            dog.bark(1)
+
+hotel = Hotel()
+lucky = Dog("Lucky", 2020)
+max_dog = Dog("Max", 2019, "Gâu gâu")
+hotel.dog_checkin(lucky)
+hotel.dog_checkin(max_dog)
+hotel.greet_dogs()
+hotel.dog_checkout(lucky)
+hotel.greet_dogs()
+```
+
+:::ex
+**Vì sao đây là permanent association?**
+
+1. `Hotel` có attribute `self.dogs`, một list.
+2. `dog_checkin` **cất** object `Dog` vào list đó. Sau khi method chạy xong, Hotel **vẫn nhớ** con chó.
+3. Nhờ vậy, `greet_dogs()` gọi về sau vẫn duyệt được mọi con chó đang ở khách sạn và bảo từng con `bark(1)`.
+4. `dog_checkout` xoá con chó khỏi list bằng `remove` ([bài 8](#l08-methods)).
+
+Để ý tham số mặc định `sound="Woof woof"` ([bài 4](#l04-param)): Lucky dùng giá trị mặc định, Max truyền giá trị riêng.
+:::
+
+:::key
+Permanent association: class **giữ lại** object của class kia trong attribute (Hotel giữ list `dogs`).
+:::
+
+@concept temp | **Temporary association**: chỉ tương tác rồi thôi
+
+[[Temporary association|liên kết tạm thời]] xảy ra khi một class **tương tác** với class kia mà **không giữ lại** gì sau khi tương tác xong.
+
+```py run
+class Car:
+    def __init__(self, plate_number, colour):
+        self.plate_number = plate_number
+        self.colour = colour
+
+class PaintShop:
+    def paint(self, car, colour):
+        car.colour = colour
+
+paint_shop = PaintShop()
+car = Car("ABC-123", "blue")
+print("The car is " + car.colour)
+paint_shop.paint(car, "red")
+print("The car is now " + car.colour)
+```
+
+`PaintShop.paint` nhận chiếc xe qua tham số, sửa màu, rồi kết thúc. PaintShop **không có attribute nào** lưu chiếc xe; sau khi sơn xong, nó "quên" chiếc xe luôn.
+
+| | Permanent | Temporary |
+|---|---|---|
+| Lưu object kia trong attribute? | **Có** | **Không** |
+| Ví dụ | `Hotel` giữ list `self.dogs` | `PaintShop.paint(car, colour)` |
+| Ví dụ đời thường | Khách sạn ghi sổ khách đang ở | Tiệm sơn sơn xong thì trả xe |
+
+:::key
+Temporary association: chỉ nhận object qua tham số, dùng xong là thôi, không lưu lại.
+:::
+
+@concept inherit | Kế thừa: tránh **redundant code**
+
+Hai class dưới đây lặp lại attribute `name` và `email`. Code lặp như vậy gọi là [[redundant code|code thừa, lặp lại]] (code lặp): sửa một chỗ thì phải nhớ sửa chỗ kia.
+
+```py
+class Parents():
+    def __init__(self, name: str, email: str, mobi: str):
+        self.name = name
+        self.email = email
+        self.mobi = mobi
+
+class Students:
+    def __init__(self, name: str, id: str, email: str, group: str):
+        self.name = name
+        self.id = id
+        self.email = email
+        self.group = group
+```
+
+(Dấu `: str` sau tên tham số là **type hint**, gợi ý kiểu dữ liệu. Python không kiểm tra nó; chỉ để người đọc dễ hiểu.)
+
+Giải pháp là **inheritance**: đưa phần chung lên một class cha, các class con kế thừa qua `super().__init__()`. **Nhiều subclass** có thể cùng kế thừa một parent.
+
+```py run
+class Employee:
+    total_employees = 0
+
+    def __init__(self, first_name, last_name):
+        Employee.total_employees = Employee.total_employees + 1
+        self.employee_number = Employee.total_employees
+        self.first_name = first_name
+        self.last_name = last_name
+
+    def print_information(self):
+        print(f"{self.employee_number}: {self.first_name} {self.last_name}")
+
+
+class HourlyPaid(Employee):
+    def __init__(self, first_name, last_name, hourly_pay):
+        self.hourly_pay = hourly_pay
+        super().__init__(first_name, last_name)
+
+    def print_information(self):
+        super().print_information()
+        print(f"Hourly pay: {self.hourly_pay}")
+
+
+class MonthlyPaid(Employee):
+    def __init__(self, first_name, last_name, monthly_pay):
+        self.monthly_pay = monthly_pay
+        super().__init__(first_name, last_name)
+
+    def print_information(self):
+        super().print_information()
+        print(f"Monthly pay: {self.monthly_pay}")
+
+employees = [HourlyPaid("Ann", "Lee", 15), MonthlyPaid("Bob", "Tran", 3000), Employee("Cid", "Vo")]
+for e in employees:
+    e.print_information()
+print("Total:", Employee.total_employees)
+```
+
+### Class variable và instance variable
+
+- `total_employees = 0` viết **ngay trong class, ngoài mọi method**, là một [[class variable|biến của lớp, dùng chung]] (biến lớp): **mọi object dùng chung một biến**. Truy cập bằng tên class: `Employee.total_employees`.
+- `self.first_name` là [[instance variable|biến của từng object]] (biến của từng object): mỗi object có bản riêng.
+
+Mỗi lần tạo nhân viên (kể cả qua subclass, vì subclass gọi `super().__init__`), bộ đếm chung tăng 1, và nhân viên nhận số thứ tự `employee_number` riêng.
+
+:::err
+- Viết `self.total_employees = self.total_employees + 1` → tạo một instance variable mới trên từng object, bộ đếm chung **không tăng**. Phải viết `Employee.total_employees`.
+- Quên `super().__init__(...)` → object con thiếu `first_name`, `employee_number`.
+:::
+
+:::key
+Đưa phần chung lên class cha để tránh code lặp. **Class variable** (khai báo trong class, ngoài method) dùng chung cho mọi object; **instance variable** (`self.x`) riêng từng object.
+:::
+
+@concept override | **Method overriding**: ghi đè method
+
+Cả ba class `Employee`, `HourlyPaid`, `MonthlyPaid` đều có method tên `print_information()`, nhưng mỗi class **hành xử khác nhau**. Khi subclass định nghĩa lại một method **cùng tên** với parent, ta gọi là [[method overriding|ghi đè phương thức]] (ghi đè).
+
+Khi gọi `e.print_information()`, Python tìm method trong **class của chính object trước**; không thấy mới lên class cha. Nhờ vậy:
+
+```py
+for e in employees:
+    e.print_information()
+```
+
+một vòng lặp đơn giản in được mọi loại nhân viên, dù dữ liệu mỗi loại khác nhau. Override làm chương trình **linh hoạt hơn**.
+
+Trong method override, `super().print_information()` gọi **bản của cha** để tái dùng phần in số thứ tự và tên, rồi in thêm phần riêng.
+
+:::ana
+Override giống công thức gia truyền: mẹ dạy cách nấu canh chua, bạn dùng đúng công thức đó nhưng thêm một bước "cho thêm thơm". Gọi `super()` là "làm theo công thức của mẹ trước", rồi mới thêm phần của mình.
+:::
+
+:::err
+- Override mà quên gọi `super().print_information()` khi vẫn cần phần của parent → chỉ in phần riêng.
+- Đặt tên method con khác tên cha (ví dụ `print_info`) → đó là method mới, không phải override.
+:::
+
+:::key
+Override: subclass định nghĩa lại method **cùng tên** để hành xử khác. Python tìm method ở class của object trước, rồi mới tới cha.
+:::
+
+@concept multi | **Multiple inheritance**: kế thừa nhiều cha
+
+Một class có thể kế thừa **nhiều parent** cùng lúc: `class Bicycle(Vehicle, SportsItem):`.
+
+Khi đó phải gọi `__init__()` của **từng class cha theo tên** của nó. Chỉ gọi `super().__init__()` là **không đủ**, vì Python mặc định chỉ gọi class cha **đầu tiên** trong danh sách (ở đây là `Vehicle`).
+
+```py run
+class Vehicle:
+    def __init__(self, speed):
+        self.speed = speed
+
+class SportsItem:
+    def __init__(self, weight):
+        self.weight = weight
+
+class Bicycle(Vehicle, SportsItem):
+    def __init__(self, speed, weight, gears):
+        Vehicle.__init__(self, speed)
+        SportsItem.__init__(self, weight)
+        self.gears = gears
+
+b = Bicycle(25, 12, 21)
+print(b.speed, b.weight, b.gears)
+```
+
+Chú ý: khi gọi theo tên class (`Vehicle.__init__(self, speed)`) phải **tự truyền `self`**, khác với `super().__init__(speed)`.
+
+:::ex
+**Chuyện gì xảy ra nếu thay hai dòng gọi theo tên bằng một dòng `super().__init__(speed)`?**
+
+1. `super()` chỉ dẫn tới `Vehicle` (cha đầu tiên), nên `b.speed` được tạo.
+2. `SportsItem.__init__` **không bao giờ chạy**, nên `b.weight` không tồn tại.
+3. `print(b.weight)` báo **AttributeError**.
+:::
+
+```py run
+class Vehicle:
+    def __init__(self, speed):
+        self.speed = speed
+
+class SportsItem:
+    def __init__(self, weight):
+        self.weight = weight
+
+class Bicycle(Vehicle, SportsItem):
+    def __init__(self, speed, weight, gears):
+        super().__init__(speed)
+        self.gears = gears
+
+b = Bicycle(25, 12, 21)
+print(b.speed)
+print(b.weight)
+```
+
+:::err
+- Multiple inheritance mà chỉ dùng `super().__init__()` → chỉ parent đầu tiên được khởi tạo.
+- Gọi `Vehicle.__init__(speed)` mà quên `self` → TypeError.
+:::
+
+:::key
+`class C(A, B):` → trong `__init__` gọi `A.__init__(self, ...)` và `B.__init__(self, ...)` theo tên. `super()` chỉ gọi cha đầu tiên.
+:::
+
+@concept encap | **Encapsulation**: ẩn attribute
+
+Bình thường, ta đọc và gán attribute **trực tiếp** (`card.balance = 999999`). Như vậy rất **rủi ro**: người dùng sửa được giá trị bất cứ lúc nào, kể cả giá trị vô lý.
+
+[[Encapsulation|đóng gói, che giấu dữ liệu]] (đóng gói) là đặc tính của OOP cho phép **ẩn attribute** của class, như gói thuốc vào một viên nang (capsule). Người dùng không sửa trực tiếp được, mà phải đi qua các method đã viết sẵn (có kiểm tra hợp lệ).
+
+Trong Python, làm attribute "private" bằng cách thêm **một hoặc hai dấu gạch dưới** ở đầu tên: `_attribute_name` hoặc `__attribute_name`.
+
+```py run
+class CreditCard:
+    def __init__(self, name: str, pin: str, balance: float):
+        self.name = name
+        self.__pin = pin
+        self.__balance = balance
+
+    def deposit(self, amount: float):
+        if amount > 0:
+            self.__balance += amount
+
+    def withdraw(self, amount: float):
+        if 0 < amount <= self.__balance:
+            self.__balance -= amount
+
+    def check_balance(self):
+        return self.__balance
+
+card = CreditCard("John Errand", "6789", 1000)
+print(card.check_balance())
+card.deposit(550.80)
+print(card.check_balance())
+card.withdraw(1408.5)
+print(card.check_balance())
+card.withdraw(5000)
+print(card.check_balance())
+print(card.__balance)
+```
+
+Kết quả `142.29999999999995` là do **sai số của số thực float** (máy tính lưu số thập phân dưới dạng nhị phân nên không chính xác tuyệt đối), không phải lỗi code. `withdraw(5000)` bị bỏ qua vì vượt số dư. Dòng cuối báo AttributeError: từ bên ngoài không đọc được `__balance`.
+
+### Python không có private thật
+
+Chữ "private" để trong ngoặc kép vì **Python không có private thực sự**:
+
+- Một gạch dưới `_x` chỉ là **quy ước**, kiểu "đừng đụng vào"; vẫn truy cập được.
+- Hai gạch dưới `__x` làm Python **đổi tên** attribute thành `_TenClass__x` (gọi là name mangling), nên gõ `card.__balance` không thấy. Nhưng ai cố tình vẫn vào được bằng `card._CreditCard__balance`.
+
+:::ana
+Encapsulation giống quầy giao dịch ngân hàng: bạn không được tự vào két lấy tiền (sửa attribute trực tiếp), mà phải đưa yêu cầu qua nhân viên (method `withdraw`), và nhân viên sẽ kiểm tra số dư trước khi đưa tiền.
+
+**Khác ở chỗ:** két ngân hàng khoá thật, còn "private" của Python chỉ là tấm biển "Khu vực nhân viên"; ai cố tình vẫn đi vào được.
+:::
+
+:::err
+- Tưởng `__attribute` là private tuyệt đối. Python **không có** private thật.
+- Viết `print(card.__balance)` từ ngoài class → AttributeError. Phải dùng method `check_balance()`.
+:::
+
+:::key
+Encapsulation = ẩn attribute, chỉ cho truy cập qua method. `_x` / `__x` làm "private" (chỉ là quy ước / đổi tên, không phải private thật).
+:::
+
+@concept prop | Truy cập attribute ẩn bằng **property()**
+
+Viết `card.check_balance()` thì hơi dài. [[property()|hàm tạo thuộc tính có kiểm soát]] là hàm built-in cho phép truy cập attribute ẩn **như một attribute thường** (`insta.name`), nhưng bên dưới vẫn chạy qua method của bạn.
+
+`property` nhận **4 tham số tuỳ chọn**: `property(fget, fset, fdel, doc)`.
+
+| Tham số | Vai trò | Mặc định |
+|---|---|---|
+| `fget` | Hàm **lấy** giá trị ([[getter|hàm lấy giá trị]]) | `None` |
+| `fset` | Hàm **gán** giá trị ([[setter|hàm gán giá trị]]) | `None` |
+| `fdel` | Hàm **xoá** attribute (deleter) | `None` |
+| `doc` | Chuỗi mô tả (docstring) | `None` |
+
+```py run
+class Instagram1:
+    def __init__(self, name: str):
+        self._name = name
+
+    def get_name(self):
+        print("Getting name for the account")
+        return self._name
+
+    def set_name(self, new_name):
+        if new_name != "":
+            print("Setting name to " + new_name)
+            self._name = new_name
+        else:
+            print("The name of the account can't be an empty string")
+
+    def del_name(self):
+        print("Deleting name")
+        del self._name
+
+    name = property(get_name, set_name, del_name)
+
+insta = Instagram1("green leaf")
+print("The account name is", insta.name)
+insta.name = ""
+insta.name = "blue sky"
+del insta.name
+```
+
+:::ex
+**Mỗi dòng ở cuối gọi method nào?**
+
+1. `insta.name` (đọc) → Python gọi **getter** `get_name()`: in "Getting name..." rồi trả `'green leaf'`.
+2. `insta.name = ""` (gán) → gọi **setter** `set_name("")`: chuỗi rỗng nên bị từ chối, in thông báo lỗi, `_name` giữ nguyên.
+3. `insta.name = "blue sky"` → setter chấp nhận, in "Setting name to blue sky".
+4. `del insta.name` → gọi **deleter** `del_name()`: in "Deleting name" và xoá `_name`.
+
+Dòng `name = property(get_name, set_name, del_name)` viết **trong class, ngoài mọi method**, giống class variable.
+:::
+
+:::key
+`name = property(fget, fset, fdel, doc)`: đọc `obj.name` gọi getter, gán gọi setter, `del` gọi deleter. Cả bốn tham số tuỳ chọn.
+:::
+
+@concept deco | **@property decorator**: cách viết hiện đại
+
+Cùng tác dụng với `property()`, nhưng gọn hơn. [[Decorator|bộ trang trí hàm]] là dòng bắt đầu bằng `@` đặt ngay trên `def`, để "gắn thêm" tác dụng cho hàm bên dưới.
+
+```py run
+class Instagram:
+    def __init__(self, acc_name):
+        self._acc_name = acc_name
+
+    @property
+    def acc_name(self):
+        print("Getting name for the account")
+        return self._acc_name
+
+    @acc_name.setter
+    def acc_name(self, new_name):
+        if new_name != "":
+            print("Setting name to " + new_name)
+            self._acc_name = new_name
+        else:
+            print("The name of the account can't be an empty string")
+
+    @acc_name.deleter
+    def acc_name(self):
+        print("Deleting name")
+        del self._acc_name
+
+insta = Instagram("green leaf")
+print(insta.acc_name)
+insta.acc_name = "blue sky"
+print(insta.acc_name)
+del insta.acc_name
+```
+
+- `@property` biến method `acc_name` thành **getter**.
+- `@acc_name.setter` đánh dấu method **setter**.
+- `@acc_name.deleter` đánh dấu method **deleter**.
+
+**Lưu ý quan trọng:** với cách này, getter, setter và deleter **phải cùng một tên hàm** (`acc_name`). Đặt khác tên thì không hoạt động.
+
+| | `property()` | `@property` |
+|---|---|---|
+| Cách viết | Ba method khác tên + một dòng `name = property(...)` | Ba method **cùng tên** có decorator |
+| Tên method | `get_name`, `set_name`, `del_name` | Đều là `acc_name` |
+| Tác dụng | Như nhau | Như nhau |
+
+:::err
+- Đặt getter/setter/deleter khác tên nhau khi dùng `@property` → không hoạt động.
+- Trong getter viết `return self.acc_name` (không có `_`) → gọi lại chính getter mãi mãi (RecursionError). Attribute thật phải có tên khác: `self._acc_name`.
+:::
+
+:::key
+`@property` (getter), `@ten.setter`, `@ten.deleter`: ba method **cùng tên**. Attribute thật lưu ở tên có gạch dưới, `self._ten`.
+:::
+
+@section sum | Tóm tắt bài
+
+- `self` là quy ước (không phải từ khoá) cho tham số nhận object.
+- Association (uses-a) ⊃ Aggregation (has-a, một chiều, độc lập) và Composition (part-of, hai chiều, phụ thuộc).
+- Permanent association giữ object kia trong attribute; temporary chỉ tương tác qua tham số.
+- Inheritance tránh code lặp; class variable dùng chung, instance variable riêng.
+- Override: subclass định nghĩa lại method cùng tên; `super().method()` gọi bản của cha.
+- Multiple inheritance: gọi `__init__` từng cha theo tên, vì `super()` chỉ gọi cha đầu.
+- Encapsulation: `_x`/`__x` (không có private thật). Truy cập qua `property(fget, fset, fdel, doc)` hoặc `@property` (cùng tên).
+
+@check
+?? "has-a" là quan hệ gì? "part-of" là quan hệ gì? Quan hệ nào hai chiều và phụ thuộc?
+=> "has-a" = **Aggregation** (một chiều, độc lập). "part-of" = **Composition** (hai chiều, phụ thuộc).
+?? Trong multiple inheritance, vì sao không nên chỉ dùng `super().__init__()`?
+=> Vì nó chỉ gọi `__init__` của class cha **đầu tiên**; các cha còn lại không được khởi tạo. Phải gọi `A.__init__(self, ...)`, `B.__init__(self, ...)` theo tên.
+?? `property()` nhận những tham số nào? Với `@property`, getter và setter phải đặt tên thế nào?
+=> `property(fget, fset, fdel, doc)`, cả bốn tuỳ chọn. Với `@property`, getter, setter, deleter phải **cùng tên**.

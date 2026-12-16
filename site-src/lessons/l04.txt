@@ -1,0 +1,434 @@
+@section big | Bài này nói về gì?
+
+Giả sử trong chương trình bạn phải tính lương ở mười chỗ khác nhau. Chép đi chép lại mười lần cùng một đoạn code vừa mệt, vừa nguy hiểm: lỡ công thức sai thì phải sửa ở cả mười chỗ.
+
+**Hàm** (function) giải quyết chuyện đó: bạn đóng gói đoạn code vào một cái "máy" có tên, rồi gọi tên nó mỗi khi cần. Bạn đưa nguyên liệu vào (arguments), máy xử lý, rồi có thể trả kết quả ra (return). Nguyên tắc của bài là **"Don't repeat yourself"**: viết một lần, dùng nhiều lần.
+
+@section pre | Kiến thức cần có trước
+
+- Biến, lệnh gán, kiểu dữ liệu, `input()` ([bài 2](#l02)).
+- `if/elif/else` và thụt lề ([bài 3](#l03-ifelse)). Thân hàm cũng thụt lề y như khối `if`.
+
+@concept builtin | **Built-in functions**: hàm có sẵn
+
+Python có hai loại hàm:
+
+- [[Built-in function|hàm có sẵn]] (hàm có sẵn): Python làm sẵn cho bạn dùng, như `print()`, `input()`, `type()`, `int()`, `float()`, `str()`, `len()`, `max()`, `min()`.
+- **Hàm tự định nghĩa**: bạn tự viết bằng từ khoá `def` (phần tiếp theo).
+
+Để dùng một hàm, bạn **gọi** nó ([[function call|lời gọi hàm]]): viết tên hàm, rồi cặp ngoặc tròn chứa dữ liệu đưa vào.
+
+```py run
+big = max('Hello world')
+print(big)
+tiny = min('Hello world')
+print(repr(tiny))
+print(len('Hello world'))
+```
+
+`max('Hello world')` nhận vào chuỗi `'Hello world'` và trả về ký tự "lớn nhất" theo bảng chữ cái là `'w'`. `min` trả về ký tự nhỏ nhất, chính là **dấu cách** (vì trong bảng mã, dấu cách đứng trước mọi chữ cái). Mình dùng `repr()` để bạn nhìn thấy dấu cách đó, vì in thẳng ra thì không thấy gì.
+
+:::ana
+Hàm có sẵn giống các nút trên máy tính bỏ túi: nút √, nút %. Bạn không cần biết bên trong máy tính tính căn bậc hai thế nào, chỉ cần bấm nút và nhận kết quả.
+:::
+
+:::err
+- Đặt tên biến trùng tên hàm có sẵn, ví dụ `max = 5`, `sum = 0`, `list = []`. Python không báo lỗi ngay, nhưng từ đó trở đi bạn **không dùng được** hàm `max()` nữa (gọi `max(3, 4)` sẽ báo `TypeError: 'int' object is not callable`). Hãy coi tên hàm built-in như reserved word.
+- Quên dấu ngoặc: viết `print` thay vì `print()`. Không có ngoặc thì hàm không được gọi.
+:::
+
+:::key
+Gọi hàm: `ten_ham(du_lieu)`. Hàm built-in hay dùng: `print input type int float str len max min`. Đừng đặt tên biến trùng tên chúng.
+:::
+
+@concept def | **Defining a function**: định nghĩa và gọi hàm
+
+Dùng từ khoá `def` để tạo hàm của riêng bạn:
+
+```py run
+def print_lyrics():
+    print("I'm a lumberjack, and I'm okay.")
+    print('I sleep all night and I work all day.')
+
+print_lyrics()
+print_lyrics()
+```
+
+Cấu trúc gồm: `def`, tên hàm, cặp ngoặc `()`, dấu `:`, rồi **thân hàm** thụt lề.
+
+### `def` chỉ định nghĩa, chưa chạy
+
+Đây là điểm đề hay bẫy nhất. Khi Python gặp `def`, nó chỉ **ghi nhớ** công thức dưới cái tên đó, **không chạy** thân hàm. Thân hàm chỉ chạy khi bạn **gọi** hàm.
+
+:::ex
+**Chương trình sau in gì, theo thứ tự nào?**
+
+```py run
+x = 5
+print('Hello')
+
+def print_lyrics():
+    print("I'm a lumberjack, and I'm okay.")
+    print('I sleep all night and I work all day.')
+
+print('Yo')
+print_lyrics()
+x = x + 2
+print(x)
+```
+
+1. `x = 5`, rồi in `Hello`.
+2. Gặp `def print_lyrics():`. Python chỉ ghi nhớ hàm, **không in** hai câu hát lúc này.
+3. In `Yo`.
+4. Gọi `print_lyrics()`: bây giờ Python mới nhảy vào thân hàm, in hai câu hát, rồi quay lại đúng chỗ đã gọi.
+5. `x = 5 + 2 = 7`, in `7`.
+
+**Output:** `Hello`, `Yo`, hai câu hát, `7`. Nếu xoá dòng `print_lyrics()` thì hai câu hát **không bao giờ** được in.
+:::
+
+### Khi nào nên viết hàm?
+
+Slide nêu bốn lý do:
+
+- Gom code thành một "đoạn văn" có tên, diễn đạt trọn vẹn một ý.
+- **Không lặp lại chính mình**: viết một lần, dùng nhiều lần; sửa một chỗ là đúng ở mọi nơi.
+- Đoạn code quá dài thì cắt thành các khối logic, mỗi khối là một hàm.
+- Xây một "thư viện" những việc bạn làm đi làm lại.
+
+:::book
+Sách khuyên viết một [[docstring|chuỗi mô tả hàm]] (chuỗi mô tả) ngay dưới dòng `def`, đặt trong ba dấu nháy kép, để giải thích hàm làm gì. Tên hàm nên viết thường, các từ nối bằng dấu gạch dưới (`print_lyrics`, `compute_pay`).
+
+```py
+def greet_user():
+    """Display a simple greeting."""
+    print("Hello!")
+```
+:::
+
+:::ana
+`def` giống viết công thức món ăn vào sổ tay. Viết xong thì chưa có món nào cả. Chỉ khi bạn nói "nấu món này đi" (gọi hàm) thì mới có đồ ăn. Một công thức nấu được bao nhiêu lần cũng được.
+:::
+
+:::err
+- Định nghĩa hàm mà **quên gọi** → không thấy gì được in ra.
+- **Gọi hàm trước khi `def`** xuất hiện trong file → `NameError`, vì Python chạy từ trên xuống và lúc đó chưa biết tên hàm.
+- Quên dấu `:` sau `def ten_ham()` hoặc quên thụt lề thân hàm.
+:::
+
+:::key
+`def ten_ham():` + thân thụt lề. `def` chỉ **định nghĩa**, phải **gọi** `ten_ham()` thì thân hàm mới chạy. Phải `def` trước khi gọi.
+:::
+
+@concept param | **Parameter** và **argument**: phân biệt kỹ
+
+Hai từ này đề rất hay hỏi, và rất dễ nhầm:
+
+- [[Argument|đối số]] (đối số): **giá trị** bạn truyền vào khi **gọi** hàm. Trong `max('Hello world')`, chuỗi `'Hello world'` là argument.
+- [[Parameter|tham số]] (tham số): **biến** đặt trong ngoặc ở dòng **`def`**, dùng để nhận argument.
+
+```py run
+def greet(lang):
+    if lang == 'es':
+        print('Hola')
+    elif lang == 'fr':
+        print('Bonjour')
+    else:
+        print('Hello')
+
+greet('en')
+greet('es')
+greet('fr')
+```
+
+Ở đây `lang` là **parameter**. Còn `'en'`, `'es'`, `'fr'` là các **argument**. Mỗi lần gọi, argument được gán vào parameter, giống như Python tự chạy `lang = 'es'` trước khi vào thân hàm.
+
+:::ana
+Parameter giống ô trống trên một tờ đơn: "Họ tên: ______". Argument là chữ bạn điền vào ô đó: "Nguyễn Văn A". Tờ đơn (hàm) chỉ có một ô "Họ tên", nhưng mỗi người điền một tên khác nhau.
+:::
+
+:::err
+- Nhầm định nghĩa: parameter nằm ở **`def`**, argument nằm ở **lời gọi**. Mẹo nhớ: **A**rgument là giá trị **A**ctual (thật) khi chạy.
+:::
+
+:::key
+**Parameter** = biến trong `def` (ô trống). **Argument** = giá trị truyền vào khi gọi (chữ điền vào ô).
+:::
+
+@concept return | **Return value**: hàm trả kết quả
+
+Câu lệnh `return` làm hai việc: **kết thúc** hàm ngay lập tức, và **gửi một giá trị** ngược về chỗ đã gọi. Lời gọi hàm khi đó "biến thành" giá trị được trả về.
+
+```py run
+def greet(lang):
+    if lang == 'es':
+        return 'Hola'
+    elif lang == 'fr':
+        return 'Bonjour'
+    else:
+        return 'Hello'
+
+print(greet('en'), 'Glenn')
+print(greet('es'), 'Sally')
+print(greet('fr'), 'Michael')
+```
+
+`greet('fr')` chạy xong thì được thay bằng `'Bonjour'`, nên dòng cuối thành `print('Bonjour', 'Michael')`.
+
+### Fruitful function và void function
+
+- [[Fruitful function|hàm có trả giá trị]] (hàm "có quả"): có `return` một giá trị. Ví dụ `greet` ở trên, `max()`, `len()`.
+- [[Void function|hàm không trả giá trị]] (hàm "rỗng"): không `return` gì. Ví dụ `print_lyrics()`. Hàm như vậy vẫn trả về một giá trị đặc biệt là [[None|giá trị rỗng]], nghĩa là "không có gì".
+
+### print khác return thế nào?
+
+Đây là chỗ sinh viên nhầm nhiều nhất. `print()` chỉ **hiện chữ lên màn hình** cho người xem. `return` **đưa giá trị về cho code** dùng tiếp. Một hàm chỉ `print` thì khi bạn cất kết quả vào biến, biến đó là `None`.
+
+```py run
+def add_print(a, b):
+    print(a + b)
+
+def add_return(a, b):
+    return a + b
+
+x = add_print(3, 5)
+y = add_return(3, 5)
+print('x =', x)
+print('y =', y)
+print(y * 2)
+```
+
+:::ex
+**Lần theo đoạn code trên.**
+
+1. `add_print(3, 5)` in `8` ra màn hình, nhưng không có `return`, nên trả về `None`. Vậy `x = None`.
+2. `add_return(3, 5)` không in gì, nhưng trả về `8`. Vậy `y = 8`.
+3. In `x = None`, rồi `y = 8`, rồi `16`.
+
+Nếu thử `print(x * 2)` thì sẽ báo `TypeError`, vì không thể nhân `None` với 2. Bài học: muốn **dùng tiếp** kết quả thì phải `return`.
+:::
+
+:::ana
+`print` giống đầu bếp hô to "Món phở xong rồi!" nhưng giữ tô phở trong bếp. `return` giống đầu bếp **đưa tô phở ra** cho bạn. Chỉ có tô phở được đưa ra thì bạn mới ăn được (dùng tiếp được).
+:::
+
+:::err
+- Nhầm `print` với `return`: hàm chỉ `print` thì `x = f()` cho `x = None`.
+- Viết code **sau** `return` trong cùng khối: những dòng đó **không bao giờ chạy**, vì `return` đã kết thúc hàm.
+- `def f(x): x + 1` rồi `print(f(3))` in ra `None`, vì tính xong mà không `return`.
+:::
+
+:::key
+`return` kết thúc hàm và gửi giá trị về chỗ gọi. Không có `return` → hàm trả `None`. `print` để người xem, `return` để code dùng tiếp.
+:::
+
+@concept multi | Nhiều parameter, **keyword argument** và **default value**
+
+Hàm có thể nhận nhiều parameter, cách nhau bằng dấu phẩy. Theo mặc định, argument được ghép với parameter **theo thứ tự**: cái đầu vào parameter đầu, cái thứ hai vào parameter thứ hai.
+
+```py run
+def addtwo(a, b):
+    added = a + b
+    return added
+
+x = addtwo(3, 5)
+print(x)
+```
+
+Số lượng argument phải khớp số parameter. Gọi `addtwo(3)` sẽ báo `TypeError: addtwo() missing 1 required positional argument: 'b'`.
+
+:::book
+Sách Python Crash Course dạy thêm ba cách truyền argument rất hay dùng:
+
+**1. Positional argument** ([[positional argument|đối số theo vị trí]]): ghép theo thứ tự. Đổi thứ tự là đổi nghĩa.
+
+**2. Keyword argument** ([[keyword argument|đối số theo tên]]): ghi rõ `ten_parameter=gia_tri`, nên thứ tự không còn quan trọng.
+
+**3. Default value** ([[default value|giá trị mặc định]]): gán sẵn giá trị cho parameter trong `def`. Lúc gọi mà không truyền thì dùng giá trị mặc định. Parameter có mặc định phải đứng **sau** các parameter không có mặc định.
+
+```py run
+def describe_pet(pet_name, animal_type='dog'):
+    """Display information about a pet."""
+    print(f"I have a {animal_type} named {pet_name.title()}.")
+
+describe_pet('willie')
+describe_pet('harry', 'hamster')
+describe_pet(animal_type='hamster', pet_name='harry')
+describe_pet('hamster', 'harry')
+```
+
+Dòng cuối cho thấy cái bẫy của positional: truyền ngược thứ tự thì in ra "a harry named Hamster", sai ý nhưng không báo lỗi.
+
+Sách còn dùng giá trị mặc định là chuỗi rỗng để làm **argument tuỳ chọn**:
+
+```py run
+def get_formatted_name(first_name, last_name, middle_name=''):
+    """Return a full name, neatly formatted."""
+    if middle_name:
+        full_name = f"{first_name} {middle_name} {last_name}"
+    else:
+        full_name = f"{first_name} {last_name}"
+    return full_name.title()
+
+print(get_formatted_name('jimi', 'hendrix'))
+print(get_formatted_name('john', 'hooker', 'lee'))
+```
+
+`if middle_name:` đúng khi chuỗi không rỗng. Hàm cũng có thể **trả về một dictionary** (bài 9) để gói nhiều thông tin, ví dụ `return {'first': first_name, 'last': last_name}`.
+:::
+
+:::ana
+Positional argument giống đứng xếp hàng nhận suất cơm: ai đứng đầu nhận suất đầu. Keyword argument giống phát cơm theo tên: "suất chay cho bạn An", thứ tự đứng không quan trọng. Default value giống quán ghi "nếu không dặn thì mặc định ít cay".
+:::
+
+:::err
+- Truyền thiếu hoặc thừa argument → `TypeError`.
+- Đổi chỗ positional argument: không báo lỗi nhưng kết quả sai.
+- `def f(a=1, b):` → SyntaxError, vì parameter có mặc định phải đứng sau.
+:::
+
+:::key
+Argument ghép với parameter theo **thứ tự**, số lượng phải khớp. Keyword argument `ten=gia_tri` thì không cần đúng thứ tự. Default value `def f(x, y=0)` cho phép bỏ qua argument đó khi gọi.
+:::
+
+@concept lists | Truyền **list** vào hàm, `*args` và `**kwargs`
+
+:::book
+Phần này lấy từ sách Python Crash Course. [[List|danh sách]] (danh sách) là một dãy giá trị trong ngoặc vuông như `['a', 'b']`, bạn sẽ học kỹ ở [bài 8](#l08). Ở đây chỉ cần biết ba điều.
+:::
+
+### 1. Hàm có thể sửa list được truyền vào
+
+Khi truyền một list vào hàm, hàm làm việc trên **chính list đó** chứ không phải bản sao. Mọi thay đổi trong hàm sẽ còn lại sau khi hàm kết thúc.
+
+```py run
+def print_models(unprinted_designs, completed_models):
+    while unprinted_designs:
+        current_design = unprinted_designs.pop()
+        print(f"Printing model: {current_design}")
+        completed_models.append(current_design)
+
+unprinted = ['phone case', 'robot pendant', 'dodecahedron']
+completed = []
+print_models(unprinted, completed)
+print(unprinted, completed)
+```
+
+Sau khi gọi, `unprinted` đã rỗng: hàm đã lấy hết phần tử ra. Muốn giữ nguyên list gốc, hãy truyền **bản sao** bằng cách cắt `[:]`: `print_models(unprinted[:], completed)`.
+
+### 2. `*args`: nhận số lượng argument tuỳ ý
+
+Thêm dấu `*` trước tên parameter thì Python gom **tất cả** argument còn lại thành một **tuple** (bài 10). Tên hay dùng là `*args` ([[arbitrary arguments|số đối số tuỳ ý]]).
+
+```py run
+def make_pizza(size, *toppings):
+    print(f"Making a {size}-inch pizza with:")
+    for topping in toppings:
+        print(f"- {topping}")
+
+make_pizza(12, 'mushrooms')
+make_pizza(16, 'mushrooms', 'green peppers', 'extra cheese')
+```
+
+### 3. `**kwargs`: nhận keyword argument tuỳ ý
+
+Hai dấu `**` gom các keyword argument thành một **dictionary** (bài 9).
+
+```py run
+def build_profile(first, last, **user_info):
+    user_info['first_name'] = first
+    user_info['last_name'] = last
+    return user_info
+
+print(build_profile('albert', 'einstein', location='princeton', field='physics'))
+```
+
+:::err
+- Quên rằng hàm có thể làm thay đổi list gốc: list "tự nhiên rỗng" sau khi gọi hàm.
+- Đặt `*args` lên trước parameter thường: `def f(*args, size)` khiến `size` chỉ truyền được bằng keyword.
+:::
+
+:::key
+Truyền list vào hàm thì hàm sửa được list gốc; muốn giữ nguyên thì truyền `ds[:]`. `*args` gom argument dư thành **tuple**, `**kwargs` gom keyword argument dư thành **dict**.
+:::
+
+@concept module | **Module** và **import**: dùng hàm ở file khác
+
+:::book
+Sách Python Crash Course chỉ cách cất hàm vào một file riêng gọi là [[module|tệp chứa code dùng chung]] (module), rồi dùng lại ở file khác bằng `import`. Giả sử file `pizza.py` chứa hàm `make_pizza`:
+
+| Cách viết | Cách gọi hàm |
+|---|---|
+| `import pizza` | `pizza.make_pizza(16, 'pepperoni')` |
+| `from pizza import make_pizza` | `make_pizza(16, 'pepperoni')` |
+| `from pizza import make_pizza as mp` | `mp(16, 'pepperoni')` |
+| `import pizza as p` | `p.make_pizza(16, 'pepperoni')` |
+| `from pizza import *` | `make_pizza(...)` (không nên dùng, dễ trùng tên) |
+:::
+
+Bạn đã và sẽ gặp `import` nhiều lần trong môn này: `import re` ở [bài 7](#l07), `import json` và `import requests` ở [bài 14](#l14), `from flask import Flask`. Python cũng có sẵn nhiều module gọi là [[standard library|thư viện chuẩn]], ví dụ `random`:
+
+```py run
+import math
+from random import randint
+print(math.sqrt(16))
+n = randint(1, 6)
+print('Xuc xac ra:', n)
+```
+
+:::key
+`import ten_module` rồi gọi `ten_module.ham()`. `from ten_module import ham` thì gọi thẳng `ham()`. `as` đặt tên khác ngắn hơn.
+:::
+
+@concept test | Kiểm thử hàm bằng **assert**
+
+:::book
+Chương 11 của sách dạy kiểm thử (testing) bằng thư viện `pytest`. Ý tưởng cốt lõi là câu lệnh `assert`: khẳng định một điều phải đúng. Nếu điều đó sai, Python báo `AssertionError`. Một hàm kiểm thử ([[unit test|kiểm thử đơn vị]]) gọi hàm cần kiểm tra với dữ liệu mẫu rồi `assert` kết quả.
+
+```py run
+def get_formatted_name(first, last):
+    full_name = f"{first} {last}"
+    return full_name.title()
+
+def test_first_last_name():
+    formatted_name = get_formatted_name('janis', 'joplin')
+    assert formatted_name == 'Janis Joplin'
+
+test_first_last_name()
+print('Test passed!')
+```
+
+Với pytest, bạn đặt tên file bắt đầu bằng `test_`, tên hàm bắt đầu bằng `test_`, rồi chạy lệnh `pytest` trong terminal. pytest tự tìm và chạy mọi hàm test, báo dấu chấm `.` cho test qua và `F` cho test hỏng.
+:::
+
+Phần **Luyện viết code** của web này chấm bài theo đúng cách đó: sau khi chạy code của bạn, web gọi các câu `assert` để kiểm tra hàm của bạn trả về đúng chưa.
+
+:::key
+`assert điều_kiện` không làm gì nếu đúng, báo `AssertionError` nếu sai. pytest chạy các hàm `test_...` để kiểm tra code tự động.
+:::
+
+@section cmp | So sánh các cặp dễ nhầm
+
+| | A | B |
+|---|---|---|
+| **Parameter vs Argument** | Biến trong dòng `def` | Giá trị truyền vào lúc gọi |
+| **Fruitful vs Void** | Có `return` giá trị | Không `return`, trả `None` |
+| **return vs print** | Gửi giá trị về cho code, kết thúc hàm | Chỉ hiện chữ lên màn hình |
+| **Định nghĩa vs Gọi** | `def f():` chỉ ghi nhớ, không chạy | `f()` mới chạy thân hàm |
+| **Positional vs Keyword** | Ghép theo thứ tự | Ghép theo tên `x=...` |
+
+@section sum | Tóm tắt bài
+
+- Hàm = code được lưu lại để tái sử dụng. Built-in có sẵn; tự viết bằng `def`.
+- `def` chỉ định nghĩa; phải gọi `f()` thì thân hàm mới chạy; phải `def` trước khi gọi.
+- **Parameter** ở dòng `def`, **argument** ở lời gọi.
+- `return` kết thúc hàm và trả giá trị. Không `return` → `None`. Code sau `return` không chạy.
+- Argument khớp theo thứ tự và số lượng; có keyword argument, default value, `*args`, `**kwargs`.
+- Hàm sửa được list truyền vào; `import` để dùng hàm từ module khác; `assert` để kiểm thử.
+
+@check
+?? Khác nhau giữa argument và parameter?
+=> Parameter là biến trong định nghĩa hàm (`def greet(lang)` → `lang`). Argument là giá trị thật truyền vào khi gọi (`greet('es')` → `'es'`).
+?? `def f(x): x + 1` rồi `print(f(3))` in ra gì? Vì sao?
+=> In `None`, vì hàm tính `x + 1` nhưng không `return` nên trả về `None` mặc định.
+?? Định nghĩa hàm bằng `def` có làm thân hàm chạy ngay không?
+=> Không. `def` chỉ ghi nhớ hàm, phải gọi `ten_ham()` thì thân hàm mới chạy.

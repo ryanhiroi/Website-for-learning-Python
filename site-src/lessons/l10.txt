@@ -1,0 +1,297 @@
+@section big | Bài này nói về gì?
+
+**Tuple** là "người anh em" của list: cũng là dãy giá trị có thứ tự, cũng đánh chỉ số từ 0, nhưng **không sửa được** sau khi tạo. Nghe thì có vẻ là một bản list "kém" hơn, nhưng chính vì không sửa được nên tuple **nhẹ hơn, nhanh hơn**, và an toàn cho những dữ liệu không nên bị đổi.
+
+Trong môn này, tuple có hai công dụng lớn: **gán nhiều biến một lúc** (`x, y = 4, 'fred'`) và **sắp xếp dictionary** theo key hoặc theo value. Mẫu "sắp xếp theo value bằng tuple `(value, key)`" để in top 10 từ phổ biến nhất là bài tổng kết rất hay ra thi.
+
+@section pre | Kiến thức cần có trước
+
+- List, chỉ số, `sort()` và `sorted()`, list comprehension ([bài 8](#l08-sort)).
+- Dictionary, `items()`, mẫu đếm bằng `get()` ([bài 9](#l09-loop)).
+- Immutable ở chuỗi ([bài 6](#l06-immut)).
+
+@concept like | Tuple giống list ở đâu?
+
+[[Tuple|bộ giá trị bất biến]] viết bằng **ngoặc tròn**. Giống list, nó là một [[sequence|dãy có thứ tự]] (dãy có thứ tự): đánh chỉ số từ 0, duyệt được bằng `for`, dùng được `len`, `max`, `min`, `in` và slicing.
+
+```py run
+x = ('Glenn', 'Sally', 'Joseph')
+print(x[2])
+y = (1, 9, 2)
+print(y)
+print(max(y), len(y), 9 in y)
+for item in y:
+    print(item)
+```
+
+:::book
+Sách Python Crash Course lưu ý hai điều:
+
+- Thứ thật sự tạo ra tuple là **dấu phẩy**, ngoặc tròn chỉ làm cho dễ đọc. Vì vậy tuple **một phần tử** phải có dấu phẩy ở cuối: `my_t = (3,)`. Nếu viết `(3)` thì đó chỉ là số 3 trong ngoặc.
+- Ví dụ hay dùng tuple: kích thước một hình chữ nhật không nên bị đổi trong chương trình, `dimensions = (200, 50)`.
+:::
+
+```py run
+a = (3,)
+b = (3)
+print(type(a), type(b))
+dimensions = (200, 50)
+for d in dimensions:
+    print(d)
+```
+
+:::key
+Tuple viết bằng `( )`, có chỉ số, duyệt được, dùng được `len max min in`. Tuple một phần tử: `(3,)`.
+:::
+
+@concept immut | Nhưng tuple là **immutable**
+
+Giống chuỗi, tuple **không sửa được** sau khi tạo:
+
+```py run
+x = [9, 8, 7]
+x[2] = 6
+print(x)
+z = (5, 4, 3)
+z[2] = 0
+```
+
+Vì vậy tuple **không có** các method sửa đổi như `sort`, `append`, `reverse`:
+
+```py run
+x = (3, 2, 1)
+x.sort()
+```
+
+So sánh các method có sẵn:
+
+| | List | Tuple |
+|---|---|---|
+| Method | `append count extend index insert pop remove reverse sort` | Chỉ **`count`** và **`index`** |
+| `t[0] = 5` | Được | **TypeError** |
+| `t.sort()` | Được | **AttributeError** |
+
+### Vì sao lại dùng tuple?
+
+Vì Python không phải chuẩn bị cho việc sửa đổi, tuple **đơn giản hơn, tốn ít bộ nhớ hơn và nhanh hơn** list. Khi cần một "biến tạm" chứa vài giá trị mà không định sửa, hãy ưu tiên tuple.
+
+:::book
+**Gán lại cả biến thì được.** Không sửa được *bên trong* tuple, nhưng bạn có thể cho biến trỏ tới một tuple **mới** (sách Python Crash Course gọi là "writing over a tuple"):
+
+```py run
+dimensions = (200, 50)
+print(dimensions)
+dimensions = (400, 100)
+print(dimensions)
+```
+:::
+
+:::ana
+Tuple giống tấm vé xem phim đã in: hàng G, ghế 7. Bạn không thể tẩy số ghế trên vé. Nhưng bạn có thể đổi lấy một tấm vé **khác** (gán biến sang tuple mới).
+:::
+
+:::err
+- Gọi `.sort()`, `.append()`, `.reverse()` trên tuple → **AttributeError**.
+- Gán `t[0] = 5` → **TypeError: 'tuple' object does not support item assignment**.
+- Nhầm hai lỗi trên với nhau: gọi method không tồn tại là **AttributeError**, gán vào chỉ số là **TypeError**.
+:::
+
+:::key
+Tuple immutable: chỉ có `count` và `index`. Gán chỉ số → TypeError; gọi `sort/append` → AttributeError. Nhẹ và nhanh hơn list.
+:::
+
+@concept assign | **Tuple assignment**: gán nhiều biến một lúc
+
+Bạn có thể đặt tuple ở **vế trái** dấu `=`. Python ghép từng phần tử bên phải vào từng biến bên trái theo thứ tự. Được phép **bỏ ngoặc**.
+
+```py run
+(x, y) = (4, 'fred')
+print(y)
+(a, b) = (99, 98)
+print(a)
+a, b = 99, 98
+print(a, b)
+```
+
+### Đổi chỗ hai biến (swap)
+
+Ở nhiều ngôn ngữ, đổi chỗ hai biến cần một biến tạm. Python làm trong một dòng nhờ tuple assignment:
+
+```py run
+a = 1
+b = 2
+a, b = b, a
+print(a, b)
+```
+
+Vế phải `b, a` được tính **trước** thành tuple `(2, 1)`, rồi mới gán vào `a, b`.
+
+:::book
+Sách Python Crash Course gọi đây là **multiple assignment**: `x, y, z = 0, 0, 0` gán ba biến trong một dòng. Số biến bên trái phải **bằng** số giá trị bên phải, nếu không sẽ báo ValueError.
+:::
+
+```py run
+x, y, z = 0, 0, 0
+print(x, y, z)
+p, q = 1, 2, 3
+```
+
+:::key
+`x, y = 4, 'fred'` gán theo thứ tự. Swap: `a, b = b, a`. Số biến phải bằng số giá trị, nếu không → ValueError.
+:::
+
+@concept dict | Tuple và **dictionary**: `items()`
+
+Method `items()` của dictionary ([bài 9](#l09-loop)) trả về các tuple `(key, value)`. Đó là lý do bạn viết được hai biến lặp: mỗi tuple được tách bằng tuple assignment.
+
+```py run
+d = dict()
+d['csev'] = 2
+d['cwen'] = 4
+for (k, v) in d.items():
+    print(k, v)
+tups = d.items()
+print(tups)
+print(list(tups))
+```
+
+:::key
+`d.items()` → các tuple `(key, value)`; `for k, v in d.items():` là tuple assignment trong vòng lặp.
+:::
+
+@concept cmp | Tuple **so sánh được**
+
+Các toán tử `<`, `>`, `==` dùng được với tuple. Python so **từng phần tử từ trái sang phải**: so phần tử đầu; nếu khác nhau thì đó là kết quả; nếu bằng nhau thì mới so phần tử kế tiếp.
+
+```py run
+print((0, 1, 2) < (5, 1, 2))
+print((0, 1, 2000000) < (0, 3, 4))
+print(('Jones', 'Sally') < ('Jones', 'Sam'))
+print(('Jones', 'Sally') > ('Adams', 'Sam'))
+```
+
+:::ex
+**Vì sao `(0, 1, 2000000) < (0, 3, 4)` là True?**
+
+1. So phần tử đầu: `0` và `0` bằng nhau, nên chưa kết luận được.
+2. So phần tử thứ hai: `1 < 3`. Đã có kết quả: **True**.
+3. Phần tử thứ ba (`2000000` và `4`) **không được xét**, dù 2000000 lớn hơn nhiều.
+:::
+
+:::ana
+Giống sắp xếp tên trong danh bạ: so họ trước; nếu cùng họ "Jones" thì mới so tên "Sally" với "Sam". Hoặc giống xếp hạng huy chương Olympic: so số huy chương vàng trước, bằng nhau mới so số bạc.
+:::
+
+:::key
+Tuple so sánh từng phần tử từ trái sang phải, dừng ở phần tử khác nhau đầu tiên. Đây là nền tảng để sắp xếp dictionary.
+:::
+
+@concept sortkey | Sắp xếp dictionary theo **key**
+
+Dictionary không có method `sort()`. Nhưng `d.items()` là một dãy các tuple, và `sorted()` sắp xếp được dãy đó. Vì tuple so phần tử đầu (key) trước, kết quả được sắp **theo key**.
+
+```py run
+d = {'a': 10, 'c': 22, 'b': 1}
+print(d.items())
+print(sorted(d.items()))
+for k, v in sorted(d.items()):
+    print(k, v)
+```
+
+Nhắc lại từ [bài 8](#l08-sort): `sorted()` là **hàm built-in**, nhận một dãy bất kỳ và trả về **list mới** đã sắp xếp; `sort()` là method của list, sửa tại chỗ và trả `None`.
+
+:::key
+`sorted(d.items())` → list tuple sắp theo **key**. `sorted()` dùng được cho mọi dãy và trả list mới.
+:::
+
+@concept sortval | Sắp xếp dictionary theo **value**: mẫu quan trọng
+
+Muốn sắp theo **value**, ta dùng mẹo: tạo list các tuple **đảo ngược** `(value, key)` rồi sắp xếp. Vì tuple so phần tử đầu trước, giờ phần tử đầu là value nên kết quả sắp theo value.
+
+```py run
+c = {'a': 10, 'b': 1, 'c': 22}
+tmp = list()
+for k, v in c.items():
+    tmp.append((v, k))
+print(tmp)
+tmp = sorted(tmp, reverse=True)
+print(tmp)
+```
+
+:::ex
+**Đi từng bước.**
+
+1. `c.items()` cho `('a', 10), ('b', 1), ('c', 22)`: key đứng đầu.
+2. Đảo mỗi cặp thành `(v, k)`: `(10, 'a'), (1, 'b'), (22, 'c')`. Giờ value đứng đầu.
+3. `sorted(..., reverse=True)` so phần tử đầu (value) và xếp **giảm dần**: `(22, 'c'), (10, 'a'), (1, 'b')`.
+4. Khi in, nhớ tách lại theo đúng thứ tự `for val, key in tmp:`.
+:::
+
+### Top 10 từ phổ biến nhất trong file
+
+```py run
+fhand = open('romeo.txt')
+counts = {}
+for line in fhand:
+    words = line.split()
+    for word in words:
+        counts[word] = counts.get(word, 0) + 1
+
+lst = []
+for key, val in counts.items():
+    newtup = (val, key)
+    lst.append(newtup)
+
+lst = sorted(lst, reverse=True)
+for val, key in lst[:10]:
+    print(key, val)
+```
+
+Ba phần: **đếm** (bài 9), **đảo thành (value, key)**, **sắp giảm dần rồi cắt `[:10]`**. Để ý: khi hai từ cùng số lần, `reverse=True` xếp chúng theo key **giảm dần**, nên `the` đứng trước `is` và `and`.
+
+### Bản ngắn bằng list comprehension
+
+```py run
+c = {'a': 10, 'b': 1, 'c': 22}
+print(sorted([(v, k) for k, v in c.items()]))
+```
+
+Đọc: "với mỗi cặp `k, v` trong `c.items()`, tạo tuple `(v, k)`", rồi sắp xếp cả list ([bài 8, list comprehension](#l08-comp)).
+
+:::err
+- Quên đảo thành `(value, key)` → vẫn sắp theo key.
+- Quên `reverse=True` khi đề yêu cầu giảm dần (nhiều nhất trước).
+- In `for key, val in lst:` trong khi tuple là `(val, key)` → in ngược.
+:::
+
+:::key
+Sắp theo value: `sorted([(v, k) for k, v in d.items()], reverse=True)`. Top N: cắt `[:N]`.
+:::
+
+@section cmp2 | So sánh list, tuple, dictionary
+
+| | List | Tuple | Dictionary |
+|---|---|---|---|
+| Ngoặc | `[ ]` | `( )` | `{ }` |
+| Tra bằng | Vị trí | Vị trí | Key |
+| Mutable? | Có | **Không** | Có |
+| Method | Nhiều (`append`, `sort`...) | Chỉ `count`, `index` | `get`, `keys`, `values`, `items`... |
+| Dùng làm key của dict? | Không | **Có** | Không |
+| Công dụng điển hình | Dãy dữ liệu thay đổi | Gán nhiều biến, sắp xếp dict | Tra cứu, đếm |
+
+@section sum | Tóm tắt bài
+
+- Tuple `( )`: dãy có thứ tự, chỉ số từ 0, nhưng **immutable**; tuple một phần tử là `(3,)`.
+- Chỉ có `count` và `index`. Gán chỉ số → TypeError; `sort/append` → AttributeError. Nhẹ và nhanh hơn list.
+- Tuple assignment: `x, y = 4, 'fred'`; swap `a, b = b, a`.
+- `d.items()` cho các tuple `(key, value)`.
+- So sánh tuple: từng phần tử từ trái sang, dừng ở chỗ khác nhau đầu tiên.
+- Sắp theo key: `sorted(d.items())`. Theo value: đảo thành `(v, k)` rồi `sorted(..., reverse=True)`.
+
+@check
+?? Tuple có mấy method? Là những method nào?
+=> Hai: `count` và `index`.
+?? `(1, 2, 3) < (1, 2, 4)` cho kết quả gì? Vì sao?
+=> `True`. Hai phần tử đầu bằng nhau nên so tới phần tử thứ ba: `3 < 4`.
+?? Cho `d = {'toan': 8, 'ly': 9, 'hoa': 7}`, viết một biểu thức lấy list môn theo điểm giảm dần dạng tuple `(điểm, môn)`.
+=> `sorted([(v, k) for k, v in d.items()], reverse=True)` → `[(9, 'ly'), (8, 'toan'), (7, 'hoa')]`.

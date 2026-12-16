@@ -1,0 +1,427 @@
+@section big | Bài này nói về gì?
+
+Máy tính giỏi nhất ở chỗ làm đi làm lại một việc hàng triệu lần mà không chán, không sai. Vòng lặp (loop) là cách bạn ra lệnh "làm lại". Bài này dạy hai loại vòng lặp: `while` (lặp **đến khi** một điều kiện sai) và `for` (lặp **qua từng phần tử** của một tập).
+
+Phần quan trọng nhất của bài là **các loop idioms**: những "khuôn" vòng lặp có sẵn để đếm, cộng dồn, tính trung bình, tìm số lớn nhất, nhỏ nhất, lọc và tìm kiếm. Học thuộc các khuôn này là bạn giải được phần lớn bài viết code trong đề.
+
+@section pre | Kiến thức cần có trước
+
+- Luồng **repeated** và cách trace bảng ở [bài 1](#l01-flow).
+- Lệnh gán `x = x + 1` ([bài 2](#l02-assign)).
+- Điều kiện, `if`, thụt lề và `try/except` ([bài 3](#l03)). Thân vòng lặp cũng thụt lề như khối `if`.
+
+@concept while | **while loop**: lặp khi điều kiện còn đúng
+
+```py run
+n = 5
+while n > 0:
+    print(n)
+    n = n - 1
+print('Blastoff!')
+print(n)
+```
+
+Cách `while` chạy, lặp đi lặp lại ba bước:
+
+1. Kiểm tra điều kiện (`n > 0`).
+2. Nếu **đúng**: chạy toàn bộ khối thụt lề (thân vòng lặp), rồi **quay lên** bước 1.
+3. Nếu **sai**: thoát vòng lặp, chạy dòng đầu tiên ngay dưới vòng lặp.
+
+Biến thay đổi mỗi vòng và quyết định khi nào dừng (ở đây là `n`) gọi là [[iteration variable|biến lặp]] (biến lặp). Sau vòng lặp trên, `n` bằng `0`.
+
+`while` được gọi là [[indefinite loop|vòng lặp không xác định trước số lần]] (vòng lặp không xác định), vì nó lặp **cho đến khi** điều kiện sai, và nhiều khi ta không biết trước sẽ lặp bao nhiêu lần (ví dụ: lặp đến khi người dùng gõ `done`).
+
+### Hai trường hợp đặc biệt
+
+**Infinite loop** ([[infinite loop|vòng lặp vô tận]]): quên cập nhật biến điều kiện, nên điều kiện đúng mãi.
+
+```py
+n = 5
+while n > 0:
+    print('Lather')
+    print('Rinse')      # n không bao giờ giảm → lặp mãi mãi
+print('Dry off!')
+```
+
+**Vòng lặp không chạy lần nào**: điều kiện sai ngay từ đầu.
+
+```py run
+n = 0
+while n > 0:
+    print('Lather')
+    print('Rinse')
+print('Dry off!')
+```
+
+:::ana
+`while` giống đánh răng "cho đến khi sạch": bạn kiểm tra, chưa sạch thì chải tiếp, sạch rồi thì thôi. Không biết trước sẽ chải bao nhiêu lần.
+
+Infinite loop giống chải răng mà nhắm mắt không bao giờ kiểm tra lại: chải mãi không dừng. Web này tự dừng chương trình sau 8 giây nếu bạn lỡ viết vòng lặp vô tận.
+:::
+
+:::err
+- Quên `n = n - 1` (hoặc cập nhật sai chiều, như `n = n + 1`) → **infinite loop**.
+- Quên rằng điều kiện được kiểm tra **trước** mỗi vòng, nên nếu sai ngay từ đầu thì thân vòng lặp chạy 0 lần.
+- Đặt dòng in kết quả **bên trong** vòng lặp (thụt lề) thay vì sau vòng lặp, khiến nó in nhiều lần.
+:::
+
+:::key
+`while điều_kiện:` lặp khi điều kiện đúng, kiểm tra trước mỗi vòng. Nhớ cập nhật biến điều kiện, nếu không sẽ thành infinite loop.
+:::
+
+@concept break | **break**, **continue** và biến cờ (flag)
+
+### break: thoát hẳn khỏi vòng lặp
+
+`break` kết thúc vòng lặp **ngay lập tức**, nhảy tới dòng đầu tiên sau vòng lặp, bất kể điều kiện còn đúng hay không. Mẫu rất hay gặp là `while True:` (điều kiện luôn đúng) kết hợp `break` để tự quyết định lúc thoát:
+
+```py run in="hello there|finished|done|never printed"
+while True:
+    line = input('> ')
+    if line == 'done':
+        break
+    print(line)
+print('Done!')
+```
+
+### continue: bỏ qua phần còn lại của vòng hiện tại
+
+`continue` dừng vòng **hiện tại**, quay lên đầu vòng lặp để bắt đầu vòng **tiếp theo**. Vòng lặp không kết thúc.
+
+```py run in="hello there|# don't print this|print this!|done"
+while True:
+    line = input('> ')
+    if line[0] == '#':
+        continue
+    if line == 'done':
+        break
+    print(line)
+print('Done!')
+```
+
+Dòng bắt đầu bằng `#` bị `continue` bỏ qua nên không in. `line[0]` là ký tự đầu tiên của chuỗi, bạn sẽ học ở [bài 6](#l06-index).
+
+| | `break` | `continue` |
+|---|---|---|
+| Tác dụng | **Thoát hẳn** vòng lặp | **Bỏ qua phần còn lại** của vòng này, sang vòng kế |
+| Sau đó chạy | Dòng ngay sau vòng lặp | Quay lên đầu vòng lặp (kiểm tra điều kiện) |
+
+:::ex
+**Đoạn sau in gì?**
+
+```py run
+for i in [1, 2, 3, 4, 5]:
+    if i == 3:
+        continue
+    if i == 5:
+        break
+    print(i)
+```
+
+| `i` | `i == 3`? | `i == 5`? | Kết quả |
+|---|---|---|---|
+| 1 | không | không | in `1` |
+| 2 | không | không | in `2` |
+| 3 | **có** → continue | (không xét) | bỏ qua, không in |
+| 4 | không | không | in `4` |
+| 5 | không | **có** → break | thoát, không in |
+
+**Output:** `1`, `2`, `4`.
+:::
+
+:::book
+Sách Python Crash Course dùng thêm một [[flag|biến cờ]] (biến cờ): một biến `True`/`False` quyết định vòng lặp còn chạy không. Cách này hay khi có **nhiều** lý do để dừng.
+
+```py run in="hello|again|quit"
+active = True
+while active:
+    message = input('Say something (quit to stop): ')
+    if message == 'quit':
+        active = False
+    else:
+        print(message)
+```
+:::
+
+:::ana
+`break` giống đang xem phim dở thì tắt TV đi ngủ: không xem nữa. `continue` giống tua qua đoạn quảng cáo: bỏ đoạn này nhưng vẫn xem tiếp phần sau.
+:::
+
+:::err
+- Nhầm `break` với `continue`. Mẹo: *break* = "phá vỡ" vòng lặp; *continue* = "tiếp tục" sang vòng sau.
+- `break` chỉ thoát **vòng lặp gần nhất** chứa nó, không thoát vòng ngoài (khi lồng nhau).
+:::
+
+:::key
+`break` thoát hẳn vòng lặp. `continue` bỏ phần còn lại của vòng hiện tại và sang vòng kế. `while True:` + `break` là mẫu đọc input đến khi gõ `done`.
+:::
+
+@concept for | **for loop**: lặp qua từng phần tử
+
+`for` là [[definite loop|vòng lặp xác định]] (vòng lặp xác định): nó lặp **đúng một lần cho mỗi phần tử** của một tập hợp (list, chuỗi, dòng trong file...). Số lần lặp biết trước, bằng số phần tử.
+
+```py run
+for i in [5, 4, 3, 2, 1]:
+    print(i)
+print('Blastoff!')
+
+friends = ['Joseph', 'Glenn', 'Sally']
+for friend in friends:
+    print('Happy New Year:', friend)
+print('Done!')
+```
+
+`i` và `friend` là các iteration variable. Mỗi vòng, Python **tự động** gán phần tử tiếp theo cho biến đó; hết phần tử thì tự dừng. Bạn **không cần** tự tăng biến hay viết điều kiện dừng như `while`, nên `for` an toàn hơn (khó bị infinite loop).
+
+### range(): tạo dãy số để lặp
+
+:::book
+Sách Python Crash Course dùng `range()` để lặp qua một dãy số:
+
+- `range(5)` cho `0, 1, 2, 3, 4` (từ 0 đến **5 - 1**).
+- `range(1, 5)` cho `1, 2, 3, 4`: bắt đầu từ 1, dừng **trước** 5.
+- `range(2, 11, 2)` cho `2, 4, 6, 8, 10`: số thứ ba là **bước nhảy** (step).
+- `list(range(1, 6))` biến dãy đó thành list `[1, 2, 3, 4, 5]`.
+
+Lỗi "lệch một" ([[off-by-one error|lỗi lệch một đơn vị]]) rất hay gặp: muốn in 1 đến 5 thì phải viết `range(1, 6)`, không phải `range(1, 5)`.
+:::
+
+```py run
+for value in range(1, 5):
+    print(value)
+print(list(range(5)))
+print(list(range(2, 11, 2)))
+```
+
+:::ana
+`for` giống cô giáo điểm danh theo danh sách lớp: đọc lần lượt từng tên, hết danh sách thì thôi. Cô không cần đếm "đã đọc mấy tên rồi", danh sách tự cho biết khi nào hết. `while` thì giống gọi học sinh lên bảng **cho đến khi** có người trả lời đúng.
+:::
+
+:::err
+- Nghĩ `range(5)` có số 5. Nó là `0, 1, 2, 3, 4`.
+- Quên dấu `:` cuối dòng `for`, hoặc quên thụt lề thân vòng lặp.
+- Tự viết `i = i + 1` trong vòng `for`: không cần, và không làm thay đổi phần tử tiếp theo.
+:::
+
+:::key
+`for x in tap_hop:` chạy một lần cho mỗi phần tử, tự dừng khi hết. `range(a, b)` cho `a` đến `b - 1`; `range(n)` cho `0` đến `n - 1`.
+:::
+
+@concept idioms | **Loop idioms**: các khuôn vòng lặp phải thuộc
+
+Mẹo chung của slide: *muốn biết một điều về **toàn bộ** dãy trong khi mỗi lần chỉ nhìn thấy **một** phần tử*, hãy làm theo ba bước:
+
+1. **Trước** vòng lặp: tạo biến và gán giá trị khởi đầu.
+2. **Trong** vòng lặp: nhìn từng phần tử, cập nhật biến.
+3. **Sau** vòng lặp: đọc kết quả trong biến.
+
+Tất cả ví dụ dưới đây dùng cùng dãy `[9, 41, 12, 3, 74, 15]`.
+
+### (a) Đếm (counting)
+
+```py run
+zork = 0
+for thing in [9, 41, 12, 3, 74, 15]:
+    zork = zork + 1
+print('After', zork)
+```
+
+Mỗi vòng cộng thêm **1**, bất kể phần tử là gì. Kết quả `6`.
+
+### (b) Cộng dồn (summing)
+
+```py run
+zork = 0
+for thing in [9, 41, 12, 3, 74, 15]:
+    zork = zork + thing
+print('After', zork)
+```
+
+Mỗi vòng cộng thêm **chính phần tử đó**. Kết quả `154`. Khác với đếm ở đúng một chữ: `+ 1` hay `+ thing`.
+
+### (c) Trung bình (average) = đếm + cộng, chia ở cuối
+
+```py run
+count = 0
+total = 0
+for value in [9, 41, 12, 3, 74, 15]:
+    count = count + 1
+    total = total + value
+print('After', count, total, total / count)
+```
+
+Phép chia đặt **sau** vòng lặp, vì phải đếm và cộng xong hết mới chia. Slide đặt tên biến là `sum`, nhưng mình dùng `total` để không che mất hàm `sum()` có sẵn.
+
+### (d) Lọc (filtering): if bên trong vòng lặp
+
+```py run
+for value in [9, 41, 12, 3, 74, 15]:
+    if value > 20:
+        print('Large number', value)
+```
+
+### (e) Tìm kiếm bằng biến Boolean (search)
+
+```py run
+found = False
+for value in [9, 41, 12, 3, 74, 15]:
+    if value == 3:
+        found = True
+print('After', found)
+```
+
+Bắt đầu là `False` ("chưa tìm thấy"). Gặp giá trị cần tìm thì đổi thành `True`. Sau vòng lặp, `found` cho biết có tìm thấy không.
+
+### (f) Tìm giá trị lớn nhất (largest)
+
+```py run
+largest_so_far = -1
+print('Before', largest_so_far)
+for the_num in [9, 41, 12, 3, 74, 15]:
+    if the_num > largest_so_far:
+        largest_so_far = the_num
+    print(largest_so_far, the_num)
+print('After', largest_so_far)
+```
+
+:::ex
+**Trace mẫu "tìm số lớn nhất".** Biến `largest_so_far` nghĩa là "số lớn nhất **tính đến lúc này**".
+
+| Phần tử | So sánh | `largest_so_far` sau vòng |
+|---|---|---|
+| (trước vòng lặp) | | -1 |
+| 9 | 9 > -1? có | 9 |
+| 41 | 41 > 9? có | 41 |
+| 12 | 12 > 41? không | 41 |
+| 3 | 3 > 41? không | 41 |
+| 74 | 74 > 41? có | 74 |
+| 15 | 15 > 74? không | 74 |
+
+Kết quả `74`. Mẹo: giá trị khởi đầu `-1` chỉ an toàn khi mọi số đều không âm. Phần tiếp theo sẽ cho thấy cách khởi đầu an toàn hơn bằng `None`.
+:::
+
+:::ana
+Tìm số lớn nhất giống thi "ai cao nhất lớp" mà mỗi lần chỉ được gọi một bạn lên. Bạn giữ trong đầu "người cao nhất đến giờ". Bạn mới lên cao hơn thì thay người đó, thấp hơn thì bỏ qua. Gọi hết lớp thì người trong đầu bạn chính là người cao nhất.
+:::
+
+:::book
+Sách còn hai khuôn hay dùng với `while` và list:
+
+```py run
+unconfirmed_users = ['alice', 'brian', 'candace']
+confirmed_users = []
+while unconfirmed_users:
+    current_user = unconfirmed_users.pop()
+    print(f"Verifying user: {current_user.title()}")
+    confirmed_users.append(current_user)
+print(confirmed_users)
+
+pets = ['dog', 'cat', 'dog', 'goldfish', 'cat', 'rabbit', 'cat']
+while 'cat' in pets:
+    pets.remove('cat')
+print(pets)
+```
+
+`while unconfirmed_users:` lặp khi list còn phần tử. `while 'cat' in pets:` xoá **mọi** con mèo, vì `remove()` mỗi lần chỉ xoá một phần tử.
+:::
+
+:::err
+- Nhầm đếm (`+ 1`) với cộng dồn (`+ thing`).
+- Khởi tạo biến **bên trong** vòng lặp → mỗi vòng bị đặt lại về 0.
+- Đặt phép chia trung bình **trong** vòng lặp.
+- Chia cho `count` khi `count = 0` (dãy rỗng) → `ZeroDivisionError`.
+- Dùng `sum` làm tên biến (slide có làm) sẽ che mất hàm `sum()`.
+:::
+
+:::key
+Khởi tạo **trước** vòng lặp, cập nhật **trong**, đọc kết quả **sau**. Đếm `count = count + 1`; cộng `total = total + x`; trung bình `total / count`; lọc bằng `if` trong vòng; tìm kiếm bằng `found = False/True`; lớn nhất bằng `if x > largest`.
+:::
+
+@concept smallest | Tìm số nhỏ nhất: bẫy **-1**, giá trị **None** và toán tử **is**
+
+### Bẫy -1
+
+Nếu bạn chép mẫu tìm số lớn nhất, chỉ đổi `>` thành `<` mà vẫn khởi đầu bằng `-1`, kết quả **luôn là -1**:
+
+```py run
+smallest_so_far = -1
+for the_num in [9, 41, 12, 3, 74, 15]:
+    if the_num < smallest_so_far:
+        smallest_so_far = the_num
+print('After', smallest_so_far)
+```
+
+Vì sao? Không số nào trong dãy nhỏ hơn -1, nên điều kiện `<` không bao giờ đúng, và `-1` (vốn không có trong dãy) được giữ nguyên.
+
+### Cách đúng: khởi đầu bằng None
+
+[[None|giá trị rỗng]] là giá trị đặc biệt nghĩa là "chưa có gì". Ta dùng nó để đánh dấu "chưa thấy phần tử nào". Ở vòng đầu tiên, phần tử đầu tiên trở thành giá trị khởi đầu.
+
+```py run
+smallest = None
+print('Before')
+for value in [9, 41, 12, 3, 74, 15]:
+    if smallest is None:
+        smallest = value
+    elif value < smallest:
+        smallest = value
+    print(smallest, value)
+print('After', smallest)
+```
+
+:::ex
+**Vì sao cách này đúng với mọi dãy?**
+
+1. Vòng 1: `smallest is None` là đúng, nên gán `smallest = 9` (phần tử đầu). Giờ `smallest` là một số **có thật trong dãy**.
+2. Các vòng sau: `smallest` không còn là `None`, nên Python xét `elif value < smallest`, giống hệt mẫu tìm lớn nhất.
+3. Dãy toàn số âm như `[-5, -20, -3]` vẫn đúng, vì không có giá trị "giả" nào như -1 chen vào.
+
+Cùng ý tưởng đó dùng được cho số lớn nhất: khởi đầu `largest = None`, rồi `if largest is None or value > largest:`.
+:::
+
+### `is` và `is not`
+
+- `is` hỏi "có phải **chính là cùng một đối tượng** không", mạnh hơn `==` (chỉ so sánh giá trị).
+- Dùng `is` chủ yếu với các giá trị đặc biệt `None`, `True`, `False`.
+- Nên viết `if smallest is None:` thay vì `if smallest == None:`.
+- Đừng dùng `is` để so sánh số hay chuỗi bình thường; dùng `==`.
+
+:::ana
+Khởi đầu bằng -1 giống thi "ai thấp nhất" mà bạn tưởng tượng sẵn một người cao -1 mét đứng đầu bảng: chẳng ai thấp hơn người tưởng tượng đó, nên kết quả luôn sai. Khởi đầu bằng `None` giống để trống bảng xếp hạng: người đầu tiên lên tự động đứng đầu bảng, rồi mới so tiếp.
+:::
+
+:::err
+- Khởi tạo `smallest = -1` hoặc `0` → kết quả sai. Dùng `None`.
+- Viết `if smallest == None` thay vì `is None` (vẫn chạy, nhưng không đúng phong cách slide dạy).
+- Viết `elif` thành `if` riêng: vòng đầu sẽ chạy cả hai nhánh. Vẫn ra đúng nhưng thừa; còn nếu đảo thứ tự hai `if` thì sẽ lỗi `TypeError` khi so số với `None`.
+:::
+
+:::key
+Tìm min/max an toàn: khởi đầu `None`, vòng đầu gán phần tử đầu, các vòng sau mới so sánh. `is` dùng với `None`/`True`/`False`; số và chuỗi dùng `==`.
+:::
+
+@section cmp | So sánh while và for
+
+| | `while` | `for` |
+|---|---|---|
+| Loại | Indefinite loop | Definite loop |
+| Lặp đến khi | Điều kiện sai | Hết phần tử |
+| Tự cập nhật biến lặp? | **Không**, bạn phải tự cập nhật | **Có**, Python tự gán phần tử kế |
+| Nguy cơ infinite loop | Cao (quên cập nhật) | Gần như không |
+| Hợp với | Đọc input đến khi gõ `done`, lặp theo điều kiện | Duyệt list, chuỗi, file, `range()` |
+
+@section sum | Tóm tắt bài
+
+- `while` lặp khi điều kiện đúng (kiểm tra trước mỗi vòng); quên cập nhật → infinite loop.
+- `break` thoát hẳn, `continue` sang vòng kế. `while True` + `break` để đọc đến khi `done`.
+- `for x in ...` lặp qua từng phần tử; `range(a, b)` cho `a` đến `b - 1`.
+- Loop idioms: đếm, cộng dồn, trung bình, lọc, tìm kiếm Boolean, lớn nhất/nhỏ nhất. Khởi tạo trước, cập nhật trong, đọc sau.
+- Tìm min/max dùng `None` làm giá trị khởi đầu; kiểm tra bằng `is None`.
+
+@check
+?? Loại vòng lặp nào gọi là "definite loop"? Vì sao?
+=> Vòng `for`, vì nó lặp đúng số phần tử của tập hợp, biết trước số lần.
+?? Vì sao nên khởi tạo `smallest = None` thay vì `-1`?
+=> Vì `-1` có thể nhỏ hơn mọi phần tử, khiến `value < smallest` không bao giờ đúng. `None` buộc phần tử đầu tiên trở thành giá trị khởi đầu thật.
+?? Sau `n = 5` rồi `while n > 0: n = n - 1`, giá trị cuối của `n` là bao nhiêu?
+=> `0`. Vòng dừng khi `0 > 0` sai.
