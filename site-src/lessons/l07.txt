@@ -13,7 +13,7 @@
 
 @concept guide | **Quick guide**: bảng ký hiệu phải thuộc
 
-Regex gồm các ký tự thường (khớp đúng chính nó, như `F`, `@`, `:`) và các [[metacharacter|ký tự đặc biệt]] (ký tự đánh dấu) mang nghĩa riêng. Đây là bảng tra nhanh của slide, **học thuộc**:
+Regex gồm các ký tự thường (khớp đúng chính nó, như `F`, `@`, `:`) và các [[metacharacter|ký tự đặc biệt]] (ký tự đánh dấu) mang nghĩa riêng. Đây là bảng tra nhanh, nên **học thuộc**:
 
 | Ký hiệu | Ý nghĩa | Ví dụ | Khớp với |
 |---|---|---|---|
@@ -77,7 +77,7 @@ for line in hand:
 Web này có sẵn file `mbox-short.txt` (định dạng giống file mẫu của py4e) để bạn chạy thử ngay.
 
 :::book
-**Mẹo viết pattern**: nên viết dưới dạng [[raw string|chuỗi thô]] (chuỗi thô), tức là thêm chữ `r` trước dấu nháy: `r'\S+@\S+'`. Không có `r`, Python có thể hiểu nhầm dấu `\`, và từ Python 3.12 sẽ hiện cảnh báo `SyntaxWarning: invalid escape sequence`. Slide viết không có `r` cho gọn; cả hai đều chạy, nhưng trong bài làm hãy dùng `r'...'`.
+**Mẹo viết pattern**: nên viết dưới dạng [[raw string|chuỗi thô]] (chuỗi thô), tức là thêm chữ `r` trước dấu nháy: `r'\S+@\S+'`. Không có `r`, Python có thể hiểu nhầm dấu `\`, và từ Python 3.12 sẽ hiện cảnh báo `SyntaxWarning: invalid escape sequence`. Nhiều ví dụ viết không có `r` cho gọn; cả hai đều chạy, nhưng khi tự viết hãy dùng `r'...'`.
 :::
 
 :::key
@@ -173,7 +173,7 @@ print(y)
 `re.findall(pat, s)` trả **list** chuỗi khớp, rỗng thì `[]`. Kết quả là chuỗi, muốn tính toán phải `int()`/`float()`.
 :::
 
-@concept greedy | **Greedy** và **non-greedy**: ra thi rất nhiều
+@concept greedy | **Greedy** và **non-greedy**: rất hay bị nhầm
 
 `*` và `+` mặc định là [[greedy|tham lam]] (tham lam): chúng cố khớp chuỗi **dài nhất có thể**.
 

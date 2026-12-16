@@ -169,7 +169,7 @@ print(10 % 2, 7 % 2)
 :::ana
 Chia 23 cái kẹo cho 5 bạn, mỗi bạn được nhiều nhất bao nhiêu cái? `23 // 5` = 4 cái. Còn thừa lại mấy cái? `23 % 5` = 3 cái.
 
-**Khác ở chỗ:** chia kẹo thì ai cũng hiểu "thừa", còn `%` với số âm cho kết quả hơi lạ (ví dụ `-7 % 3` là `2`). Đề thi môn này gần như chỉ dùng số dương.
+**Khác ở chỗ:** chia kẹo thì ai cũng hiểu "thừa", còn `%` với số âm cho kết quả hơi lạ (ví dụ `-7 % 3` là `2`). Trong các bài ở đây, bạn gần như chỉ gặp số dương.
 :::
 
 :::err
@@ -195,7 +195,7 @@ Khi một biểu thức có nhiều toán tử, Python cần biết làm phép n
 Mẹo nhớ: "**PEMDAS**" (Parentheses, Exponents, Multiplication/Division, Addition/Subtraction).
 
 :::ex
-**Tính `1 + 2 ** 3 / 4 * 5`, câu kinh điển của slide.**
+**Tính `1 + 2 ** 3 / 4 * 5`, ví dụ kinh điển về thứ tự ưu tiên.**
 
 1. Không có ngoặc. Tìm `**` trước: `2 ** 3` = `8`. Biểu thức còn `1 + 8 / 4 * 5`.
 2. `/` và `*` ngang hàng, tính từ trái sang phải. `8 / 4` = `2.0` (phép `/` luôn ra float). Còn `1 + 2.0 * 5`.
@@ -389,7 +389,7 @@ rate = 2.75
 print(f"Pay for {hours} hours: {hours * rate}")
 ```
 
-Trong `{}` bạn có thể đặt cả một biểu thức, như `{hours * rate}`. Slide bài 11 và 12 dùng f-string rất nhiều, ví dụ `print(f"{self.ten}: {self.diem}")`, nên bạn cần đọc hiểu được. `title()` viết hoa chữ cái đầu mỗi từ, bạn sẽ học ở [bài 6](#l06-methods).
+Trong `{}` bạn có thể đặt cả một biểu thức, như `{hours * rate}`. Bài 11 và 12 dùng f-string rất nhiều, ví dụ `print(f"{self.ten}: {self.diem}")`, nên bạn cần đọc hiểu được. `title()` viết hoa chữ cái đầu mỗi từ, bạn sẽ học ở [bài 6](#l06-methods).
 
 ### Comments: ghi chú cho người đọc
 

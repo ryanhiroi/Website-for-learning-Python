@@ -2,7 +2,7 @@
 
 Ở bài 11, mỗi class đứng riêng lẻ. Chương trình thật thì khác: khách sạn **giữ** danh sách chó, tiệm sơn **sơn** chiếc xe, chiếc xe **có** động cơ bên trong. Bài này dạy cách mô tả **quan hệ giữa các class** ở ba mức: **association** (uses-a), **aggregation** (has-a) và **composition** (part-of).
 
-Nửa sau của bài là kế thừa nâng cao (override, multiple inheritance) và **encapsulation**: ẩn attribute đi để người dùng không sửa bậy, rồi cho họ truy cập có kiểm soát qua `property()` và `@property`. Bài này là slide riêng của môn (không thuộc py4e). **Bảng phân biệt ba quan hệ gần như chắc chắn ra thi.**
+Nửa sau của bài là kế thừa nâng cao (override, multiple inheritance) và **encapsulation**: ẩn attribute đi để người dùng không sửa bậy, rồi cho họ truy cập có kiểm soát qua `property()` và `@property`. **Bảng phân biệt ba quan hệ là phần quan trọng nhất của bài.**
 
 @section pre | Kiến thức cần có trước
 
@@ -62,8 +62,6 @@ Hai dạng cụ thể hơn của association:
 - Ví dụ: **động cơ** là một phần **bên trong** chiếc xe.
 - Hai class **phụ thuộc**: nếu một class biến mất, class kia **trở nên vô dụng** (xe không có động cơ thì không chạy; động cơ tháo ra khỏi xe cũng chẳng để làm gì).
 
-Lưu ý: trên slide, trang "Composition" mở đầu bằng chữ "Aggregation is a part-of relationship…". Đó là **lỗi đánh máy** của slide; định nghĩa đó là của Composition. Hãy nhớ theo bảng dưới.
-
 | | Association | Aggregation | Composition |
 |---|---|---|---|
 | Khẩu quyết | **uses-a** | **has-a** | **part-of** |
@@ -98,20 +96,19 @@ Car("ABC-123", 150).drive()
 `Engine` được tạo **bên trong** `Car` và chỉ sống cùng chiếc xe đó: một ví dụ của part-of.
 
 :::book
-Sách Python Crash Course có ví dụ cùng ý tưởng (sách gọi là "instances as attributes"): khi class `ElectricCar` có quá nhiều chi tiết về pin, tách chúng ra thành class `Battery` riêng, rồi trong `ElectricCar.__init__` viết `self.battery = Battery()`. Gọi `my_leaf.battery.describe_battery()` để đi từ xe vào pin. Theo cách phân loại của môn, đây là **composition**: pin là một phần của chiếc xe.
+Sách Python Crash Course có ví dụ cùng ý tưởng (sách gọi là "instances as attributes"): khi class `ElectricCar` có quá nhiều chi tiết về pin, tách chúng ra thành class `Battery` riêng, rồi trong `ElectricCar.__init__` viết `self.battery = Battery()`. Gọi `my_leaf.battery.describe_battery()` để đi từ xe vào pin. Theo cách phân loại ở bài này, đây là **composition**: pin là một phần của chiếc xe.
 :::
 
 :::ana
 - **Aggregation**: đội bóng **có** các cầu thủ. Đội giải tán thì cầu thủ vẫn đá cho đội khác được.
 - **Composition**: ngôi nhà **gồm** các căn phòng. Phá nhà thì các căn phòng cũng không còn tồn tại riêng được.
 
-**Khác ở chỗ:** đời thực không phải lúc nào cũng rạch ròi như vậy; trong bài thi, hãy bám đúng tiêu chí của bảng: chiều quan hệ và sự phụ thuộc.
+**Khác ở chỗ:** đời thực không phải lúc nào cũng rạch ròi như vậy; khi phân loại, hãy bám đúng tiêu chí của bảng: chiều quan hệ và sự phụ thuộc.
 :::
 
 :::err
 - Lẫn ba khẩu quyết: **uses-a** (association), **has-a** (aggregation), **part-of** (composition).
 - Nhớ nhầm chiều: aggregation **một chiều, độc lập**; composition **hai chiều, phụ thuộc**.
-- Tin theo dòng đánh máy sai trên slide ("Aggregation is a part-of relationship").
 :::
 
 :::key

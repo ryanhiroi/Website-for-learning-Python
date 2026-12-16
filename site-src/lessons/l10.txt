@@ -2,7 +2,7 @@
 
 **Tuple** là "người anh em" của list: cũng là dãy giá trị có thứ tự, cũng đánh chỉ số từ 0, nhưng **không sửa được** sau khi tạo. Nghe thì có vẻ là một bản list "kém" hơn, nhưng chính vì không sửa được nên tuple **nhẹ hơn, nhanh hơn**, và an toàn cho những dữ liệu không nên bị đổi.
 
-Trong môn này, tuple có hai công dụng lớn: **gán nhiều biến một lúc** (`x, y = 4, 'fred'`) và **sắp xếp dictionary** theo key hoặc theo value. Mẫu "sắp xếp theo value bằng tuple `(value, key)`" để in top 10 từ phổ biến nhất là bài tổng kết rất hay ra thi.
+Trong các bài ở đây, tuple có hai công dụng lớn: **gán nhiều biến một lúc** (`x, y = 4, 'fred'`) và **sắp xếp dictionary** theo key hoặc theo value. Mẫu "sắp xếp theo value bằng tuple `(value, key)`" để in top 10 từ phổ biến nhất là bài tổng kết rất đáng luyện.
 
 @section pre | Kiến thức cần có trước
 

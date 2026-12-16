@@ -2,7 +2,7 @@
 
 Tới giờ, mỗi biến chỉ chứa **một** giá trị. Gán giá trị mới thì giá trị cũ mất. Nhưng nếu bạn cần lưu điểm của 40 sinh viên thì sao? Tạo 40 biến `diem1`, `diem2`... thì quá cực.
 
-**List** là "cái hộp nhiều ngăn": một biến chứa được nhiều giá trị, xếp theo thứ tự, lấy ra bằng vị trí. Khác với chuỗi ở bài 6, list **sửa được** tại chỗ (mutable). Bài này dạy cách tạo, sửa, thêm, xoá, sắp xếp list, và mẫu **double split** để tách dữ liệu từ một dòng văn bản, mẫu cực kỳ hay ra thi.
+**List** là "cái hộp nhiều ngăn": một biến chứa được nhiều giá trị, xếp theo thứ tự, lấy ra bằng vị trí. Khác với chuỗi ở bài 6, list **sửa được** tại chỗ (mutable). Bài này dạy cách tạo, sửa, thêm, xoá, sắp xếp list, và mẫu **double split** để tách dữ liệu từ một dòng văn bản, mẫu cực kỳ hay dùng.
 
 @section pre | Kiến thức cần có trước
 
@@ -11,7 +11,7 @@ Tới giờ, mỗi biến chỉ chứa **một** giá trị. Gán giá trị m�
 
 @concept coll | **Collection** và **list constants**
 
-Vài thuật ngữ nền của slide:
+Vài thuật ngữ nền:
 
 - [[Algorithm|thuật toán]] (thuật toán): tập các bước/quy tắc để giải một bài toán.
 - [[Data structure|cấu trúc dữ liệu]] (cấu trúc dữ liệu): cách tổ chức dữ liệu trong máy tính.
@@ -372,7 +372,7 @@ evens = [n for n in [9, 41, 12, 3, 74, 15] if n % 2 == 0]
 print(evens)
 ```
 
-Hai cách đầu cho cùng kết quả. Slide bài 10 cũng dùng list comprehension để sắp xếp dictionary: `sorted([(v, k) for k, v in c.items()])`, nên bạn cần đọc hiểu được cú pháp này.
+Hai cách đầu cho cùng kết quả. Bài 10 cũng dùng list comprehension để sắp xếp dictionary: `sorted([(v, k) for k, v in c.items()])`, nên bạn cần đọc hiểu được cú pháp này.
 
 :::key
 `[bieu_thuc for x in day if dieu_kien]` = vòng `for` + `if` + `append` trong một dòng.

@@ -24,7 +24,7 @@ QUIZ = [
      "Sai. `x = x + 2` chạy trước `print(x)` nên in 7."]),
  dict(q="A function that returns a value with `return` is called a:", ref='return',
   o=["Fruitful function", "Void function", "Built-in function", "Recursive function"], a=0,
-  x=["Đúng. Slide gọi hàm có trả về giá trị là fruitful function (hàm \"có quả\").",
+  x=["Đúng. Hàm có trả về giá trị được gọi là fruitful function (hàm \"có quả\").",
      "Sai. Void function là hàm **không** trả về giá trị (trả `None`).",
      "Sai. Built-in là hàm có sẵn của Python, có thể fruitful hoặc void; khái niệm này không liên quan tới `return`.",
      "Sai. Recursive function là hàm tự gọi chính nó, không phải chủ đề của câu hỏi."]),

@@ -209,7 +209,7 @@ print(list(range(2, 11, 2)))
 
 @concept idioms | **Loop idioms**: các khuôn vòng lặp phải thuộc
 
-Mẹo chung của slide: *muốn biết một điều về **toàn bộ** dãy trong khi mỗi lần chỉ nhìn thấy **một** phần tử*, hãy làm theo ba bước:
+Mẹo chung: *muốn biết một điều về **toàn bộ** dãy trong khi mỗi lần chỉ nhìn thấy **một** phần tử*, hãy làm theo ba bước:
 
 1. **Trước** vòng lặp: tạo biến và gán giá trị khởi đầu.
 2. **Trong** vòng lặp: nhìn từng phần tử, cập nhật biến.
@@ -250,7 +250,7 @@ for value in [9, 41, 12, 3, 74, 15]:
 print('After', count, total, total / count)
 ```
 
-Phép chia đặt **sau** vòng lặp, vì phải đếm và cộng xong hết mới chia. Slide đặt tên biến là `sum`, nhưng mình dùng `total` để không che mất hàm `sum()` có sẵn.
+Phép chia đặt **sau** vòng lặp, vì phải đếm và cộng xong hết mới chia. Nhiều tài liệu đặt tên biến là `sum`, nhưng mình dùng `total` để không che mất hàm `sum()` có sẵn.
 
 ### (d) Lọc (filtering): if bên trong vòng lặp
 
@@ -330,7 +330,7 @@ print(pets)
 - Khởi tạo biến **bên trong** vòng lặp → mỗi vòng bị đặt lại về 0.
 - Đặt phép chia trung bình **trong** vòng lặp.
 - Chia cho `count` khi `count = 0` (dãy rỗng) → `ZeroDivisionError`.
-- Dùng `sum` làm tên biến (slide có làm) sẽ che mất hàm `sum()`.
+- Dùng `sum` làm tên biến sẽ che mất hàm `sum()`.
 :::
 
 :::key
@@ -392,7 +392,7 @@ Khởi đầu bằng -1 giống thi "ai thấp nhất" mà bạn tưởng tượ
 
 :::err
 - Khởi tạo `smallest = -1` hoặc `0` → kết quả sai. Dùng `None`.
-- Viết `if smallest == None` thay vì `is None` (vẫn chạy, nhưng không đúng phong cách slide dạy).
+- Viết `if smallest == None` thay vì `is None` (vẫn chạy, nhưng không đúng phong cách chuẩn của Python).
 - Viết `elif` thành `if` riêng: vòng đầu sẽ chạy cả hai nhánh. Vẫn ra đúng nhưng thừa; còn nếu đảo thứ tự hai `if` thì sẽ lỗi `TypeError` khi so số với `None`.
 :::
 

@@ -29,7 +29,7 @@ QUIZ = [
   a=0,
   x=["Đúng. Python kiểm tra cú pháp cả file trước khi chạy, nên sai cú pháp ở đâu thì không dòng nào chạy.",
      "Sai. Đó là cách chạy khi gặp lỗi *lúc đang chạy* (runtime error, ví dụ ValueError), không phải syntax error.",
-     "Sai. Python không đoán ý bạn. Slide nhấn mạnh: bạn phải học đúng ngôn ngữ của nó.",
+     "Sai. Python không đoán ý bạn. Bạn phải học đúng ngôn ngữ của nó.",
      "Sai. Syntax error làm chương trình không chạy được chút nào, không phải chỉ là cảnh báo."]),
  dict(q="What does this script print?", code="x = 2\nprint(x)\nx = x + 2\nprint(x)", ref='flow', chk=True,
   o=["`2 4`", "`2 2`", "`4 4`", "`x x + 2`"],

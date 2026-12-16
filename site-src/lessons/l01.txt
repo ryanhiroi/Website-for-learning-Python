@@ -14,7 +14,7 @@ Có hai cách dùng máy tính. Một [[User|người dùng]] (người dùng) x
 
 Một [[Programmer|lập trình viên]] (lập trình viên) thì học "ngôn ngữ" của máy tính, nên có thể **tự làm ra công cụ mới**. Khi không có phần mềm nào làm đúng việc mình cần, lập trình viên tự viết ra nó.
 
-Slide nêu hai lý do để lập trình:
+Có hai lý do để học lập trình:
 
 - **Giải quyết việc của chính mình.** Ví dụ bạn có 2.000 câu trả lời khảo sát lộn xộn, cần lọc và đếm. Làm tay mất cả tuần, viết 15 dòng Python thì mất vài giây.
 - **Làm sản phẩm cho người khác dùng.** Đây là công việc của lập trình viên chuyên nghiệp: sửa lỗi chạy chậm, thêm tính năng cho website, làm ứng dụng.
@@ -31,7 +31,7 @@ Lập trình viên không chỉ *dùng* công cụ mà còn *tạo ra* công c�
 
 @concept hw | **Hardware architecture**: máy tính gồm những bộ phận nào?
 
-[[Hardware|phần cứng]] (phần cứng) là những bộ phận vật lý của máy tính, thứ bạn chạm vào được. Đề thi hay hỏi vai trò của từng bộ phận, nên bạn cần phân biệt rõ năm thành phần sau.
+[[Hardware|phần cứng]] (phần cứng) là những bộ phận vật lý của máy tính, thứ bạn chạm vào được. Hiểu vai trò của từng bộ phận giúp bạn biết code của mình chạy ở đâu, nên hãy phân biệt rõ năm thành phần sau.
 
 | Thành phần | Nghĩa tiếng Việt | Vai trò | Đặc điểm cần nhớ |
 |---|---|---|---|
@@ -87,7 +87,7 @@ Một [[Program|chương trình]] (chương trình), còn gọi là code hay sof
 
 ### Python là một ngôn ngữ, và nó rất khó tính
 
-Python là một [[programming language|ngôn ngữ lập trình]] (ngôn ngữ lập trình). Giống tiếng Anh, nó có từ vựng và ngữ pháp riêng. Nhưng khác con người, Python **không đoán ý bạn**. Chỉ cần sai một dấu, nó dừng lại và báo [[syntax error|lỗi cú pháp]] (lỗi cú pháp). Slide nói vui: Python không thấy bạn dễ thương đâu; nó thuộc ngôn ngữ của nó, còn bạn mới là người đang học.
+Python là một [[programming language|ngôn ngữ lập trình]] (ngôn ngữ lập trình). Giống tiếng Anh, nó có từ vựng và ngữ pháp riêng. Nhưng khác con người, Python **không đoán ý bạn**. Chỉ cần sai một dấu, nó dừng lại và báo [[syntax error|lỗi cú pháp]] (lỗi cú pháp). Nói vui thì: Python không thấy bạn dễ thương đâu; nó thuộc ngôn ngữ của nó, còn bạn mới là người đang học.
 
 ```py run
 print('Hello world')
@@ -226,7 +226,7 @@ print('Blastoff!')
 ```
 
 :::ex
-**Lần theo (trace) vòng lặp trên từng bước.** Đây là kỹ năng quan trọng nhất để đoán output trong đề thi.
+**Lần theo (trace) vòng lặp trên từng bước.** Đây là kỹ năng quan trọng nhất để đoán output của một đoạn code.
 
 | Lần | `n` trước khi kiểm tra | `n > 0`? | In ra | `n` sau `n = n - 1` |
 |---|---|---|---|---|
@@ -246,7 +246,7 @@ Một ngày của bạn cũng có đủ ba kiểu: thức dậy, đánh răng, �
 **Khác ở chỗ:** bạn có thể linh hoạt bỏ bước hoặc đổi thứ tự, còn máy tính làm đúng y như code viết, không hơn không kém.
 :::
 
-### Chương trình "mẫu" xuyên suốt môn học
+### Chương trình "mẫu" xuyên suốt các bài
 
 Chương trình dưới đây đếm từ xuất hiện nhiều nhất trong một file. Bây giờ bạn chưa cần hiểu hết; chỉ cần nhận ra nó có đủ cả ba kiểu luồng. Bạn sẽ gặp lại nó ở [bài 9](#l09-bigword) và hiểu từng dòng.
 
@@ -296,7 +296,7 @@ Sách cũng nhắc tới [[PEP 8|hướng dẫn phong cách viết code Python]]
 import this
 ```
 
-Vì sao lại quan trọng? Vì code được **đọc** nhiều hơn được **viết**. Bạn viết một lần, nhưng chính bạn (và giảng viên chấm bài) sẽ đọc lại nhiều lần. Code dễ đọc thì dễ tìm lỗi và dễ được điểm hơn.
+Vì sao lại quan trọng? Vì code được **đọc** nhiều hơn được **viết**. Bạn viết một lần, nhưng chính bạn (và người khác) sẽ đọc lại nhiều lần. Code dễ đọc thì dễ tìm lỗi và dễ sửa hơn.
 
 :::key
 `import this` hiện The Zen of Python. Quy tắc chính: đơn giản, dễ đọc, thụt lề 4 dấu cách (PEP 8).

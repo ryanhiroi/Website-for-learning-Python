@@ -2,9 +2,9 @@
 
 Tới bài 13, dữ liệu của bạn nằm trong file trên chính máy bạn. Nhưng dữ liệu thú vị nhất thì nằm trên **máy khác**: thời tiết, tỷ giá, danh sách phim, kho code trên GitHub. Một **API** là "cửa giao dịch" mà máy chủ mở ra để chương trình của bạn hỏi và nhận dữ liệu qua Internet, thường dưới dạng **JSON**.
 
-Bài này có hai vai. **Phần A**: bạn là **client**, dùng thư viện `requests` để gọi API của người khác và xử lý kết quả. **Phần B**: bạn là **server**, dùng **Flask** để tự viết một backend service có các **endpoint** trả về JSON, kèm xử lý lỗi bằng status code 400/404. Bài này là slide riêng của môn (không thuộc py4e).
+Bài này có hai vai. **Phần A**: bạn là **client**, dùng thư viện `requests` để gọi API của người khác và xử lý kết quả. **Phần B**: bạn là **server**, dùng **Flask** để tự viết một backend service có các **endpoint** trả về JSON, kèm xử lý lỗi bằng status code 400/404.
 
-Lưu ý khi luyện trong web này: trình duyệt không chạy được `requests` (gọi mạng) và `Flask` (máy chủ), nên các khối code đó chỉ để đọc. Phần **xử lý JSON** và **logic của hàm endpoint** thì chạy thử được, và đó cũng là phần hay ra thi viết code nhất.
+Lưu ý khi luyện trong web này: trình duyệt không chạy được `requests` (gọi mạng) và `Flask` (máy chủ), nên các khối code đó chỉ để đọc. Phần **xử lý JSON** và **logic của hàm endpoint** thì chạy thử được, và đó cũng là phần đáng luyện viết code nhất.
 
 @section pre | Kiến thức cần có trước
 
@@ -63,7 +63,7 @@ GET đọc · POST **tạo mới** · PUT **thay thế** · PATCH **sửa một 
 
 @concept req | Gọi API bằng thư viện **requests**
 
-Thư viện [[requests|thư viện gửi yêu cầu HTTP]] giúp gửi HTTP request chỉ bằng một dòng. Phải **cài đặt** trước (ví dụ `pip install requests`, hoặc cài qua PyCharm). Ví dụ trên slide dùng API tìm phim của tvmaze:
+Thư viện [[requests|thư viện gửi yêu cầu HTTP]] giúp gửi HTTP request chỉ bằng một dòng. Phải **cài đặt** trước (ví dụ `pip install requests`, hoặc cài qua PyCharm). Ví dụ dưới đây dùng API tìm phim của tvmaze:
 
 ```py
 import requests
@@ -219,7 +219,7 @@ Hai lớp: kiểm tra `response.status_code == 200` và bọc `requests.get` tro
 
 @concept flask | **Flask** và cách viết một **endpoint**
 
-[[Flask|framework web nhẹ của Python]] là một **"microframework"** nhẹ, cung cấp các chức năng cơ bản để làm web development bằng Python. Gọi là "micro" vì nó **không có sẵn** một số chức năng như form validation (kiểm tra dữ liệu form) hay authentication (đăng nhập, xác thực). Môn học cài Flask qua IDE PyCharm.
+[[Flask|framework web nhẹ của Python]] là một **"microframework"** nhẹ, cung cấp các chức năng cơ bản để làm web development bằng Python. Gọi là "micro" vì nó **không có sẵn** một số chức năng như form validation (kiểm tra dữ liệu form) hay authentication (đăng nhập, xác thực). Cài Flask bằng `pip install flask` hoặc qua IDE như PyCharm.
 
 [[Endpoint|điểm truy cập API]] (điểm truy cập) là một địa chỉ URL cụ thể mà server phục vụ, ví dụ `/sum`.
 

@@ -332,7 +332,7 @@ Lưu ý: mọi chữ **hoa** đứng trước mọi chữ **thường** trong b�
 
 @concept parse | **Parsing và extracting**: tách dữ liệu bằng find và slice
 
-[[Parsing|phân tích cú pháp, tách dữ liệu]] (tách dữ liệu) là việc lấy ra một phần thông tin cần thiết từ một chuỗi lớn. Ví dụ kinh điển của slide: lấy tên miền (host) từ một dòng email.
+[[Parsing|phân tích cú pháp, tách dữ liệu]] (tách dữ liệu) là việc lấy ra một phần thông tin cần thiết từ một chuỗi lớn. Ví dụ kinh điển: lấy tên miền (host) từ một dòng email.
 
 `find()` có tham số thứ hai, là **vị trí bắt đầu tìm**: `s.find(sub, start)`.
 

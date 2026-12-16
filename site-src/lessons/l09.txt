@@ -2,7 +2,7 @@
 
 List cất dữ liệu theo **vị trí**: phần tử số 0, số 1, số 2... Nhưng nhiều khi bạn không quan tâm vị trí, bạn muốn tra theo **tên**: "điểm của bạn Lan là bao nhiêu?", "chữ `the` xuất hiện mấy lần?". Với list, bạn phải nhớ Lan đứng thứ mấy; rất bất tiện.
 
-**Dictionary** giải quyết đúng việc đó: mỗi giá trị được dán một cái **nhãn** (key), và bạn tra bằng nhãn. Đây là cấu trúc dữ liệu mạnh nhất của Python. Ứng dụng kinh điển của bài, và cũng là dạng code hay ra thi nhất, là **đếm tần suất** bằng một dòng `counts[w] = counts.get(w, 0) + 1`.
+**Dictionary** giải quyết đúng việc đó: mỗi giá trị được dán một cái **nhãn** (key), và bạn tra bằng nhãn. Đây là cấu trúc dữ liệu mạnh nhất của Python. Ứng dụng kinh điển của bài, và cũng là dạng code hay gặp nhất, là **đếm tần suất** bằng một dòng `counts[w] = counts.get(w, 0) + 1`.
 
 @section pre | Kiến thức cần có trước
 
@@ -363,7 +363,7 @@ Với `romeo.txt`, ba từ `is`, `the`, `and` cùng xuất hiện 3 lần. Vì �
 
 :::err
 - Chỉ cập nhật `bigcount` mà quên `bigword` → in ra sai từ.
-- Khởi tạo `bigcount = 0` vẫn chạy được ở đây (vì số đếm luôn ≥ 1), nhưng `None` là mẫu chuẩn của slide.
+- Khởi tạo `bigcount = 0` vẫn chạy được ở đây (vì số đếm luôn ≥ 1), nhưng `None` là mẫu chuẩn nên dùng.
 :::
 
 :::key

@@ -63,14 +63,14 @@ QUIZ = [
   x=["Đúng. `else` là tuỳ chọn. Nếu thiếu `else` và mọi điều kiện đều sai thì không nhánh nào chạy.",
      "Sai. One-way decision chỉ có `if`, không cần `else`.",
      "Sai. Chuỗi `if/elif` không có `else` vẫn hoàn toàn hợp lệ.",
-     "Sai. `else` được phép đặt sau `elif`, như ví dụ small/Medium/LARGE trong slide."]),
+     "Sai. `else` được phép đặt sau `elif`, như ví dụ small/Medium/LARGE trong bài."]),
 ]
 
 EX = [
  dict(title='Đổi điểm sang grade', kind='write', ref='ifelse',
   p="""Nhập điểm từ 0.0 đến 1.0 (`Enter score: `) và in ra grade: ≥ 0.9 là `A`, ≥ 0.8 là `B`, ≥ 0.7 là `C`, ≥ 0.6 là `D`, còn lại là `F`.
 
-Nếu điểm nằm ngoài khoảng 0.0 đến 1.0, **hoặc** người dùng gõ chữ, thì in `Bad score`. (Đây là bài tập 3.3 của py4e, rất hay ra thi.)""",
+Nếu điểm nằm ngoài khoảng 0.0 đến 1.0, **hoặc** người dùng gõ chữ, thì in `Bad score`. (Đây là bài tập 3.3 của py4e.)""",
   start="inp = input('Enter score: ')\n",
   sol="""inp = input('Enter score: ')
 try:

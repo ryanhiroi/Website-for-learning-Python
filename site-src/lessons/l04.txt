@@ -88,7 +88,7 @@ print(x)
 
 ### Khi nào nên viết hàm?
 
-Slide nêu bốn lý do:
+Có bốn lý do:
 
 - Gom code thành một "đoạn văn" có tên, diễn đạt trọn vẹn một ý.
 - **Không lặp lại chính mình**: viết một lần, dùng nhiều lần; sửa một chỗ là đúng ở mọi nơi.
@@ -365,7 +365,7 @@ Sách Python Crash Course chỉ cách cất hàm vào một file riêng gọi l�
 | `from pizza import *` | `make_pizza(...)` (không nên dùng, dễ trùng tên) |
 :::
 
-Bạn đã và sẽ gặp `import` nhiều lần trong môn này: `import re` ở [bài 7](#l07), `import json` và `import requests` ở [bài 14](#l14), `from flask import Flask`. Python cũng có sẵn nhiều module gọi là [[standard library|thư viện chuẩn]], ví dụ `random`:
+Bạn đã và sẽ gặp `import` nhiều lần trong các bài: `import re` ở [bài 7](#l07), `import json` và `import requests` ở [bài 14](#l14), `from flask import Flask`. Python cũng có sẵn nhiều module gọi là [[standard library|thư viện chuẩn]], ví dụ `random`:
 
 ```py run
 import math

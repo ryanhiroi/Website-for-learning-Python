@@ -2,7 +2,7 @@
 
 Khi chương trình lớn dần, code và dữ liệu bị trộn vào nhau: biến này dùng ở đây, hàm kia sửa biến ở chỗ khác, rất khó theo dõi. **Object-Oriented Programming** (OOP, lập trình hướng đối tượng) giải quyết bằng cách **đóng gói** dữ liệu cùng với những hàm xử lý dữ liệu đó vào một "hòn đảo" tự chứa gọi là **object**. Chương trình OOP là nhiều object hợp tác với nhau.
 
-Slide có cảnh báo: bài này nặng về **định nghĩa và cơ chế** ("how it works") hơn là ứng dụng. Bạn cứ học kỹ thuật trước; tới bài 12, khi các object bắt đầu kết hợp và kế thừa nhau, mọi thứ sẽ rõ ràng hơn. Bốn định nghĩa **class, method, attribute, object** phải thuộc lòng.
+Lưu ý trước: bài này nặng về **định nghĩa và cơ chế** ("how it works") hơn là ứng dụng. Bạn cứ học kỹ thuật trước; tới bài 12, khi các object bắt đầu kết hợp và kế thừa nhau, mọi thứ sẽ rõ ràng hơn. Bốn định nghĩa **class, method, attribute, object** phải thuộc lòng.
 
 @section pre | Kiến thức cần có trước
 
@@ -188,7 +188,7 @@ print('an contains', an)
 :::
 
 :::err
-- Viết sai tên: `def __init(self)__:` hoặc `def _init_(self):`. Đúng là **hai gạch dưới mỗi bên**: `__init__`. (Slide py4e có lỗi đánh máy này ở vài trang.) Viết sai thì Python coi nó là method thường và không tự chạy khi tạo object.
+- Viết sai tên: `def __init(self)__:` hoặc `def _init_(self):`. Đúng là **hai gạch dưới mỗi bên**: `__init__`. Viết sai thì Python coi nó là method thường và không tự chạy khi tạo object.
 :::
 
 :::key

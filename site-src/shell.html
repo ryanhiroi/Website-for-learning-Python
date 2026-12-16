@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ôn thi final Python</title>
-<meta name="claude:search" content="Trang ôn thi final môn lập trình Python cơ bản gồm 14 bài, giảng lại bằng tiếng Việt và giữ thuật ngữ tiếng Anh. Có bản đồ kiến thức bấm được, bài giảng có ví dụ chạy thử ngay trong trình duyệt, bảng thuật ngữ và flashcard, cheat sheet, trắc nghiệm theo bài cùng đề tổng hợp, và bài tập viết hoặc điền code được chấm tự động. Giao diện xanh dương và vàng theo màu của Python, có chế độ sáng và tối.">
+<title>Học Python từ đầu</title>
+<meta name="claude:search" content="Trang tự học lập trình Python cơ bản gồm 14 bài, giảng lại bằng tiếng Việt và giữ thuật ngữ tiếng Anh. Có bản đồ kiến thức bấm được, bài giảng có ví dụ chạy thử ngay trong trình duyệt, bảng thuật ngữ và flashcard, cheat sheet, trắc nghiệm theo bài cùng đề tổng hợp, và bài tập viết hoặc điền code được chấm tự động. Giao diện xanh dương và vàng theo màu của Python, có chế độ sáng và tối.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -251,7 +251,7 @@ label.ck input{width:20px;height:20px}
  <aside class="side" id="side">
   <a class="brand" href="#home">
    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M19.6 3c-8 0-7.5 3.5-7.5 3.5v3.6h7.6v1.1H9.1S4 10.6 4 18.7s4.5 7.8 4.5 7.8h2.7v-3.8s-.1-4.5 4.4-4.5h7.6s4.2.1 4.2-4.1V7.3S28.1 3 19.6 3zm-4.2 2.4a1.4 1.4 0 110 2.8 1.4 1.4 0 010-2.8z" fill="#7db3e6"/><path d="M20.4 37c8 0 7.5-3.5 7.5-3.5v-3.6h-7.6v-1.1h10.6S36 29.4 36 21.3s-4.5-7.8-4.5-7.8h-2.7v3.8s.1 4.5-4.4 4.5h-7.6s-4.2-.1-4.2 4.1v6.8S11.9 37 20.4 37zm4.2-2.4a1.4 1.4 0 110-2.8 1.4 1.4 0 010 2.8z" fill="#ffd43b"/></svg>
-   <span><b>Ôn thi final Python</b><small>14 bài, từ cơ bản đến API</small></span>
+   <span><b>Học Python từ đầu</b><small>14 bài, từ cơ bản đến API</small></span>
   </a>
   <nav id="nav"></nav>
  </aside>
@@ -261,7 +261,7 @@ label.ck input{width:20px;height:20px}
    <div class="prog"><span class="t">Tiến độ</span><div class="bar"><i id="pbar"></i></div><span id="ptext">0/14 bài</span></div>
    <button class="iconbtn" id="themeBtn" title="Đổi giao diện sáng / tối">Giao diện: tự động</button>
   </header>
-  <main id="main"><div class="wrap"><p class="kicker">Đang tải nội dung ôn tập…</p></div></main>
+  <main id="main"><div class="wrap"><p class="kicker">Đang tải nội dung…</p></div></main>
  </div>
 </div>
 <script>
@@ -289,7 +289,7 @@ function nav(cur){
  const item=(h,n,t)=>`<a href="#${h}" ${cur===h?'aria-current="page"':''} class="${d.includes(h)?'done':''}">${n}<span>${t}</span></a>`;
  $('#nav').innerHTML=item('home','<span class="n">◎</span>','Bản đồ kiến thức')+'<h3>Bài giảng</h3>'+
   L.map(l=>item(l.id,`<span class="n">${l.n}</span>`,esc(l.title))).join('')+
-  '<h3>Ôn luyện</h3>'+item('practice','<span class="n">{}</span>','Luyện viết code')+item('quiz','<span class="n">?</span>','Trắc nghiệm')+
+  '<h3>Luyện tập</h3>'+item('practice','<span class="n">{}</span>','Luyện viết code')+item('quiz','<span class="n">?</span>','Trắc nghiệm')+
   item('glossary','<span class="n">Aa</span>','Thuật ngữ & flashcard')+item('cheat','<span class="n">≡</span>','Cheat sheet');
 }
 const TH=['auto','light','dark'],THN={auto:'tự động',light:'sáng',dark:'tối'};
@@ -364,19 +364,19 @@ function home(){
   </div>`).join('')}</div>`).join('');
  const nq=D.quiz.length,best=st.get('best',{});
  $('#main').innerHTML=`<div class="wide">
- <div class="hero"><h1>Ôn thi final Python</h1>
-  <p class="lead">Toàn bộ 14 bài của môn, giảng lại từ đầu bằng tiếng Việt, giữ thuật ngữ tiếng Anh như trong đề thi. Bấm vào một bài trên bản đồ để học, hoặc mở các khái niệm của bài đó ra để nhảy thẳng tới phần cần xem.</p>
+ <div class="hero"><h1>Học Python từ đầu</h1>
+  <p class="lead">14 bài Python từ con số 0 đến OOP và API, giảng bằng tiếng Việt, giữ thuật ngữ tiếng Anh để bạn đọc tài liệu dễ hơn. Bấm vào một bài trên bản đồ để học, hoặc mở các khái niệm của bài đó ra để nhảy thẳng tới phần cần xem.</p>
   <div class="stats"><div><b>${d.length}/${L.length}</b>bài đã đánh dấu hiểu</div><div><b>${solved().length}/${D.ex.length}</b>bài tập code đã làm đúng</div><div><b>${nq}</b>câu trắc nghiệm có giải thích</div></div></div>
  <div class="mapbar"><h2 style="margin:0">Bản đồ kiến thức</h2><div class="row"><button class="btn" id="openAll" type="button">Mở hết khái niệm</button><button class="btn" id="closeAll" type="button">Thu gọn hết</button></div></div>
  <div class="map" id="map"><svg class="edges" id="edges" aria-hidden="true"></svg>${col}</div>
  <p class="muted" style="font-size:14px">Đường nối cho biết bài nào cần học trước bài nào. Rê chuột vào một bài để làm nổi bật các đường nối của nó.</p>
- <section class="exam"><div><h2>Đề thi của bạn là viết và điền code</h2><p>Đọc hiểu thôi thì chưa đủ. Sau mỗi bài, hãy vào phần Luyện viết code và tự gõ lời giải. Web chạy Python thật ngay trong trình duyệt và tự chấm bài, nên bạn biết ngay code của mình đúng hay sai.</p></div><a class="btn yel" href="#practice">Mở phần luyện code</a></section>
- <h2>Nên ôn theo thứ tự nào</h2>
+ <section class="exam"><div><h2>Học lập trình là phải tự gõ code</h2><p>Đọc hiểu thôi thì chưa đủ. Sau mỗi bài, hãy vào phần Luyện viết code và tự gõ lời giải. Web chạy Python thật ngay trong trình duyệt và tự chấm bài, nên bạn biết ngay code của mình đúng hay sai.</p></div><a class="btn yel" href="#practice">Mở phần luyện code</a></section>
+ <h2>Nên học theo thứ tự nào</h2>
  <ol class="steps">
   <li><b>Học theo cột, từ trái sang phải</b>Năm cột trên bản đồ đi từ nền tảng đến nâng cao. Bài 1 đến 5 là gốc của mọi thứ, đừng bỏ qua dù thấy dễ.</li>
   <li><b>Mỗi bài: đọc, chạy thử, tự kiểm tra</b>Bấm "Chạy thử" ở các ví dụ, sửa code xem kết quả đổi ra sao. Cuối bài có câu hỏi nhanh, rồi bấm "Đánh dấu đã hiểu".</li>
   <li><b>Làm trắc nghiệm và bài code của bài đó</b>Mỗi bài có 10 câu trắc nghiệm và vài bài code. Câu nào sai thì đọc kỹ phần giải thích từng đáp án.</li>
-  <li><b>Trước ngày thi</b>Đọc cheat sheet, làm đề tổng hợp, rồi làm lại "Các câu đã sai" cho đến khi đúng hết.</li>
+  <li><b>Ôn lại cuối cùng</b>Đọc cheat sheet, làm đề tổng hợp, rồi làm lại "Các câu đã sai" cho đến khi đúng hết.</li>
  </ol></div>`;
  drawEdges();
  $$('.node .tg').forEach(b=>b.addEventListener('click',()=>{const n=b.closest('.node'),ul=$('ul',n),o=ul.hidden;ul.hidden=!o;b.setAttribute('aria-expanded',o);
@@ -425,7 +425,7 @@ function quizHome(pre){
  const opts=[['mix','Đề tổng hợp (40 câu, trộn tất cả các bài)'],...L.map(l=>[l.id,`Bài ${l.n}: ${l.title} (${qBy(l.id).length} câu)`]),['all','Toàn bộ ngân hàng câu hỏi ('+D.quiz.length+' câu)']];
  if(wrong.length)opts.push(['wrong',`Các câu đã sai (${wrong.length} câu)`]);
  $('#main').innerHTML=`<div class="wrap"><h1>Trắc nghiệm</h1>
-  <p class="lead">Câu hỏi viết bằng tiếng Anh giống đề thi, phần giải thích bằng tiếng Việt. Sau mỗi câu, bạn sẽ thấy vì sao đáp án đúng là đúng và vì sao từng đáp án sai là sai.</p>
+  <p class="lead">Câu hỏi viết bằng tiếng Anh để bạn quen thuật ngữ, phần giải thích bằng tiếng Việt. Sau mỗi câu, bạn sẽ thấy vì sao đáp án đúng là đúng và vì sao từng đáp án sai là sai.</p>
   <div class="panel"><div class="row"><select id="qset" aria-label="Chọn bộ câu hỏi">${opts.map(o=>`<option value="${o[0]}" ${o[0]===pre?'selected':''}>${esc(o[1])}${best[o[0]]!=null?` · cao nhất ${best[o[0]]}%`:''}</option>`).join('')}</select>
   <label class="ck"><input type="checkbox" id="qshuf" checked> Xáo trộn câu hỏi và đáp án</label>
   <button class="btn pri" id="qgo" type="button">Bắt đầu</button></div></div>
@@ -485,7 +485,7 @@ function practice(pre){
  const sv=solved(),f=pre||'';
  const list=f?exBy(f):D.ex;
  $('#main').innerHTML=`<div class="wrap"><h1>Luyện viết code</h1>
-  <p class="lead">Đề thi yêu cầu viết và điền code, nên đây là phần quan trọng nhất. Mỗi bài có đề, ô soạn code và bộ test tự chấm. Bài <b>điền code</b> có sẵn khung, bạn thay các chỗ <code>____</code>. Bài <b>viết code</b> thì bạn tự viết từ đầu.</p>
+  <p class="lead">Tự tay viết code là cách học nhanh nhất, nên đây là phần quan trọng nhất. Mỗi bài có đề, ô soạn code và bộ test tự chấm. Bài <b>điền code</b> có sẵn khung, bạn thay các chỗ <code>____</code>. Bài <b>viết code</b> thì bạn tự viết từ đầu.</p>
   <div class="panel"><div class="row"><select id="exf" aria-label="Lọc theo bài"><option value="">Tất cả các bài (${D.ex.length} bài tập)</option>${L.map(l=>`<option value="${l.id}" ${l.id===f?'selected':''}>Bài ${l.n}: ${esc(l.title)} (${exBy(l.id).filter(e=>sv.includes(e.id)).length}/${exBy(l.id).length})</option>`).join('')}</select>
   <span class="muted" style="font-size:14px">Phím Tab thụt lề 4 dấu cách, Enter tự giữ thụt lề. Code bạn gõ được tự lưu.</span></div>
   <p class="pystat" style="margin:8px 0 0">${esc(Py.status||'Python sẽ được tải khi bạn bấm Chạy thử hoặc Chấm bài lần đầu.')}</p></div>
@@ -508,7 +508,7 @@ function exBody(d){
  const res=$('.res',b),ow=$('.outw',b),more=$('.more',b);
  b.addEventListener('click',async ev=>{const a=ev.target.closest('button')?.dataset.a;if(!a)return;
   if(a==='hint'){more.innerHTML=`<div class="box ana"><h4>Gợi ý</h4>${e.hint}</div>`;enhance(more)}
-  if(a==='sol'){more.innerHTML=`<div class="box ex"><h4>Lời giải mẫu</h4>${e.why}<div class="code"><pre><code>${esc(e.sol)}</code></pre></div><p class="muted" style="font-size:14px">Đọc hiểu xong, hãy xoá đi và tự gõ lại từ trí nhớ. Đi thi không có nút này đâu.</p></div>`;enhance(more)}
+  if(a==='sol'){more.innerHTML=`<div class="box ex"><h4>Lời giải mẫu</h4>${e.why}<div class="code"><pre><code>${esc(e.sol)}</code></pre></div><p class="muted" style="font-size:14px">Đọc hiểu xong, hãy xoá đi và tự gõ lại từ trí nhớ. Tự viết được mới là hiểu thật.</p></div>`;enhance(more)}
   if(a==='reset'){ta.value=e.start;ta.dispatchEvent(new Event('input'))}
   if(a==='run'){ow.innerHTML='<div class="out"><span class="lbl">Đang chạy…</span></div>';
    try{const r=await Py.run('play',ta.value,$('#in-'+e.id).value);ow.innerHTML=`<div class="out" style="border-radius:10px;margin:0"><span class="lbl">Output</span>${outHtml(r)}</div>`}catch(err){ow.innerHTML=`<div class="out" style="border-radius:10px"><span class="e">${esc(err)}</span></div>`}}
@@ -549,7 +549,7 @@ function glossary(){
 
 /* ---------- cheat sheet ---------- */
 function cheat(){
- $('#main').innerHTML=`<div class="wide"><h1>Cheat sheet</h1><p class="lead">Mỗi bài vài dòng: khái niệm chính, mẫu code phải thuộc và bẫy hay gặp. Đọc lại trang này ngay trước giờ thi.</p>
+ $('#main').innerHTML=`<div class="wide"><h1>Cheat sheet</h1><p class="lead">Mỗi bài vài dòng: khái niệm chính, mẫu code phải thuộc và bẫy hay gặp. Đọc lại trang này mỗi khi cần tra nhanh.</p>
   <div class="cheat">${D.cheat.map(c=>`<section><h3><a href="#${c.l}">Bài ${LB[c.l].n}: ${esc(LB[c.l].title)}</a></h3>${c.html}</section>`).join('')}</div></div>`;
  enhance($('#main'));
 }
