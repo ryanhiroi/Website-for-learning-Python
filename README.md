@@ -20,4 +20,4 @@ Một phần ví dụ dựa trên *Python for Everybody* (py4e.com) và *Python 
 
 ---
 
-Co-authored with [Claude](https://claude.ai) (Anthropic).
+Co-authored with Claude (Anthropic).
